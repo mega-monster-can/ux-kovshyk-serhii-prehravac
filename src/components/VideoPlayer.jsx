@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { formatOffset } from '../utils/formatOffset.js'
+import { usePersistentState } from '../hooks/usePersistentState.js'
 import { formatTime } from '../utils/formatTime.js'
 import Button from './Button.jsx'
 import CaptionOverlay from './CaptionOverlay.jsx'
@@ -16,7 +17,7 @@ function VideoPlayer({ video }) {
     const [currentTime, setCurrentTime] = useState(0)
     const [duration, setDuration] = useState(0)
     const [cues, setCues] = useState([])
-    const [offset, setOffset] = useState(0) // posun titulkov v sekundách
+    const [offset, setOffset] = usePersistentState(`offset-${video.id}`, 0)
     const [isTimingOpen, setIsTimingOpen] = useState(false)
 
     // Načítanie titulkov zo súboru WebVTT
@@ -67,7 +68,12 @@ function VideoPlayer({ video }) {
         videoRef.current.currentTime = time
         setCurrentTime(time) // hneď, nečakáme na udalosť timeupdate
     }
-
+    // Kontrola úpravy: vrátime sa o pár sekúnd a úsek prehráme znova
+    function replayLast(seconds) {
+        const el = videoRef.current
+        el.currentTime = Math.max(0, el.currentTime - seconds)
+        el.play()
+    }
     // Hotovo / Escape: zatvoríme panel a vrátime fokus na tlačidlo, ktoré ho otvorilo
     function closeTiming() {
         setIsTimingOpen(false)
@@ -144,6 +150,7 @@ function VideoPlayer({ video }) {
                         id="caption-timing"
                         offset={offset}
                         onChange={setOffset}
+                        onReplay={() => replayLast(5)}
                         onClose={closeTiming}
                     />
                 )}

@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
-import Button from './Button.jsx'
 import {
+    describeOffset,
     formatOffset,
     formatSeconds,
-    describeOffset,
 } from '../utils/formatOffset.js'
+import Button from './Button.jsx'
 import './CaptionTimingPanel.css'
 
 const STEPS = [0.1, 0.5, 1] // možné kroky jednej úpravy v sekundách
 const LIMIT = 10 // najväčší posun oboma smermi
 
-function CaptionTimingPanel({ id, offset, onChange, onClose }) {
+function CaptionTimingPanel({ id, offset, onChange, onReplay, onClose }) {
     const headingRef = useRef(null)
     const [step, setStep] = useState(0.5)
 
@@ -73,6 +73,9 @@ function CaptionTimingPanel({ id, offset, onChange, onClose }) {
                 <Button onClick={() => shift(-step)}>Titulky skôr</Button>
                 <Button onClick={() => shift(step)}>Titulky neskôr</Button>
             </div>
+
+            {/* Krok 3 scenára PP01: skontrolovať krátky úsek videa */}
+            <Button onClick={onReplay}>Prehrať znova posledných 5 s</Button>
 
             <Button onClick={() => onChange(0)}>Obnoviť pôvodné časovanie (0 s)</Button>
             <p className="timing-help">
