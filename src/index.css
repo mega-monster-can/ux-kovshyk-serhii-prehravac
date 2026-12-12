@@ -22,6 +22,22 @@ body {
 
 h1,
 h2,
+h3 {
+  font: var(--sds-font-body-strong);
+  font-size: var(--sds-typography-body-size-large);
+}
+
+/* Karta podľa SDS: rámček, zaoblenie, vnútorný odstup */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sds-size-space-400);
+  padding: var(--sds-size-space-600);
+  border: var(--sds-size-stroke-border) solid var(--sds-color-border-default-default);
+  border-radius: var(--sds-size-radius-200);
+  background: var(--sds-color-background-default-default);
+}
+h3,
 p {
   margin: 0;
 }

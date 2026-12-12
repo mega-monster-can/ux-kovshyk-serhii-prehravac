@@ -9,4 +9,4 @@ function Button({ variant = 'neutral', children, ...props }) {
     )
 }
 
-export default Button
+export default Button   

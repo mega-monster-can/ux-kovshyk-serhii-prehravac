@@ -1,0 +1,21 @@
+.timing-status {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sds-size-space-100);
+}
+
+.timing-value {
+    font: var(--sds-font-heading);
+}
+
+.timing-hint,
+.timing-help {
+    font: var(--sds-font-body-small);
+    color: var(--sds-color-text-default-secondary);
+}
+
+.timing-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--sds-size-space-300);
+}

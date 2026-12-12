@@ -1,18 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
 import Button from './Button.jsx'
 import CaptionOverlay from './CaptionOverlay.jsx'
+import CaptionTimingPanel from './CaptionTimingPanel.jsx'
 import { formatTime } from '../utils/formatTime.js'
+import { formatOffset } from '../utils/formatOffset.js'
 import './VideoPlayer.css'
 
 function VideoPlayer({ video }) {
     // Odkazy na skutočné prvky <video> a <track>
     const videoRef = useRef(null)
     const trackRef = useRef(null)
+    const settingsButtonRef = useRef(null)
 
     const [isPlaying, setIsPlaying] = useState(false)
     const [currentTime, setCurrentTime] = useState(0)
     const [duration, setDuration] = useState(0)
     const [cues, setCues] = useState([])
+    const [offset, setOffset] = useState(0) // posun titulkov v sekundách
+    const [isTimingOpen, setIsTimingOpen] = useState(false)
 
     // Načítanie titulkov zo súboru WebVTT
     useEffect(() => {
@@ -49,49 +54,85 @@ function VideoPlayer({ video }) {
         setCurrentTime(time) // hneď, nečakáme na udalosť timeupdate
     }
 
+    // Hotovo / Escape: zatvoríme panel a vrátime fokus na tlačidlo, ktoré ho otvorilo
+    function closeTiming() {
+        setIsTimingOpen(false)
+        settingsButtonRef.current.focus()
+    }
+
     return (
         <section className="player" aria-label="Prehrávač videa">
-            <div className="player-screen">
-                <video
-                    ref={videoRef}
-                    className="player-video"
-                    src={video.src}
-                    onPlay={() => setIsPlaying(true)}
-                    onPause={() => setIsPlaying(false)}
-                    onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
-                    onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
-                >
-                    <track
-                        ref={trackRef}
-                        kind="captions"
-                        srcLang="sk"
-                        label="Slovenčina"
-                        src={video.captions}
-                    />
-                </video>
+            <div className="player-main">
+                <div className="player-screen">
+                    <video
+                        ref={videoRef}
+                        className="player-video"
+                        src={video.src}
+                        onPlay={() => setIsPlaying(true)}
+                        onPause={() => setIsPlaying(false)}
+                        onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+                        onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
+                    >
+                        <track
+                            ref={trackRef}
+                            kind="captions"
+                            srcLang="sk"
+                            label="Slovenčina"
+                            src={video.captions}
+                        />
+                    </video>
 
-                <CaptionOverlay cues={cues} currentTime={currentTime} />
+                    <CaptionOverlay
+                        cues={cues}
+                        currentTime={currentTime}
+                        offset={offset}
+                    />
+                </div>
+
+                <input
+                    type="range"
+                    className="player-progress"
+                    min={0}
+                    max={duration}
+                    step={1}
+                    value={currentTime}
+                    onChange={handleSeek}
+                    aria-label="Pozícia vo videu"
+                    aria-valuetext={`${formatTime(currentTime)} z ${formatTime(duration)}`}
+                />
+
+                <div className="player-controls">
+                    <Button variant="primary" onClick={togglePlay}>
+                        {isPlaying ? 'Pozastaviť' : 'Prehrať'}
+                    </Button>
+                    <span className="player-time">
+                        {formatTime(currentTime)} / {formatTime(duration)}
+                    </span>
+                </div>
             </div>
 
-            <input
-                type="range"
-                className="player-progress"
-                min={0}
-                max={duration}
-                step={1}
-                value={currentTime}
-                onChange={handleSeek}
-                aria-label="Pozícia vo videu"
-                aria-valuetext={`${formatTime(currentTime)} z ${formatTime(duration)}`}
-            />
+            <div className="player-side">
+                <section className="card" aria-labelledby="settings-title">
+                    <h3 id="settings-title">Nastavenia prehrávania</h3>
+                    <p>Titulky: zapnuté · posun {formatOffset(offset)}</p>
+                    <Button
+                        ref={settingsButtonRef}
+                        aria-expanded={isTimingOpen}
+                        aria-controls="caption-timing"
+                        onClick={() => setIsTimingOpen(!isTimingOpen)}
+                    >
+                        Nastavenia titulkov
+                    </Button>
+                </section>
 
-            <div className="player-controls">
-                <Button variant="primary" onClick={togglePlay}>
-                    {isPlaying ? 'Pozastaviť' : 'Prehrať'}
-                </Button>
-                <span className="player-time">
-                    {formatTime(currentTime)} / {formatTime(duration)}
-                </span>
+                {isTimingOpen && (
+                    <CaptionTimingPanel
+                        id="caption-timing"
+                        offset={offset}
+                        onChange={setOffset}
+                        onClose={closeTiming}
+                    />
+                )}
             </div>
         </section>
     )

@@ -1,4 +1,18 @@
+/* Mobil: všetko pod sebou. Široká obrazovka: video vľavo, nastavenia vpravo */
 .player {
+    display: grid;
+    gap: var(--sds-size-space-600);
+}
+
+@media (min-width: 60rem) {
+    .player {
+        grid-template-columns: minmax(0, 2fr) minmax(18rem, 1fr);
+        align-items: start;
+    }
+}
+
+.player-main,
+.player-side {
     display: flex;
     flex-direction: column;
     gap: var(--sds-size-space-300);
@@ -17,13 +31,6 @@
     border-radius: var(--sds-size-radius-200);
 }
 
-.player-controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--sds-size-space-400);
-}
-
 /* Posuvník: farba zo SDS, výška 44 px kvôli dotyku */
 .player-progress {
     width: 100%;
@@ -31,6 +38,13 @@
     margin: 0;
     accent-color: var(--sds-color-background-brand-default);
     cursor: pointer;
+}
+
+.player-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sds-size-space-400);
 }
 
 /* Číslice rovnakej šírky, aby čas pri zmene "neskákal" */
