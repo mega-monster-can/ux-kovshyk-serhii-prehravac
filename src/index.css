@@ -55,3 +55,21 @@ h2 {
   outline: var(--sds-size-stroke-focus-ring) solid var(--focus-ring-color);
   outline-offset: 2px;
 }
+/* Pomocný text v paneloch nastavení */
+.panel-help {
+  font: var(--sds-font-body-small);
+  color: var(--sds-color-text-default-secondary);
+}
+
+/* Text len pre čítačku: na obrazovke nie je vidieť, čítačka ho prečíta */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

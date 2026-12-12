@@ -8,8 +8,7 @@
     font: var(--sds-font-heading);
 }
 
-.timing-hint,
-.timing-help {
+.timing-hint {
     font: var(--sds-font-body-small);
     color: var(--sds-color-text-default-secondary);
 }

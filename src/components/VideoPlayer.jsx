@@ -1,24 +1,47 @@
 import { useEffect, useRef, useState } from 'react'
-import { formatOffset } from '../utils/formatOffset.js'
-import { usePersistentState } from '../hooks/usePersistentState.js'
-import { formatTime } from '../utils/formatTime.js'
 import Button from './Button.jsx'
 import CaptionOverlay from './CaptionOverlay.jsx'
 import CaptionTimingPanel from './CaptionTimingPanel.jsx'
+import AudioPanel from './AudioPanel.jsx'
+import { formatTime } from '../utils/formatTime.js'
+import { formatOffset } from '../utils/formatOffset.js'
+import { usePersistentState } from '../hooks/usePersistentState.js'
+import { useAudioDescription } from '../hooks/useAudioDescription.js'
 import './VideoPlayer.css'
 
 function VideoPlayer({ video }) {
-    // Odkazy na skutočné prvky <video> a <track>
+    // Odkazy na skutočné prvky <video>, <track> a na tlačidlá nastavení
     const videoRef = useRef(null)
     const trackRef = useRef(null)
-    const settingsButtonRef = useRef(null)
+    const captionsButtonRef = useRef(null)
+    const audioButtonRef = useRef(null)
 
     const [isPlaying, setIsPlaying] = useState(false)
     const [currentTime, setCurrentTime] = useState(0)
     const [duration, setDuration] = useState(0)
     const [cues, setCues] = useState([])
+
+    // Ktorý panel je otvorený: null, 'captions' alebo 'audio'
+    const [openPanel, setOpenPanel] = useState(null)
+
+    // Nastavenia uložené zvlášť pre každé video
     const [offset, setOffset] = usePersistentState(`offset-${video.id}`, 0)
-    const [isTimingOpen, setIsTimingOpen] = useState(false)
+    const [originalVolume, setOriginalVolume] = usePersistentState(
+        `volume-original-${video.id}`,
+        80,
+    )
+    const [descriptionVolume, setDescriptionVolume] = usePersistentState(
+        `volume-description-${video.id}`,
+        40,
+    )
+
+    // Samostatná stopa opisu ide spolu s videom a má vlastnú hlasitosť
+    useAudioDescription(videoRef, video.audioDescription, descriptionVolume)
+
+    // Hlasitosť pôvodného zvuku videa: 0 – 100 % -> 0 – 1
+    useEffect(() => {
+        videoRef.current.volume = originalVolume / 100
+    }, [originalVolume])
 
     // Načítanie titulkov zo súboru WebVTT
     useEffect(() => {
@@ -38,6 +61,7 @@ function VideoPlayer({ video }) {
 
         return () => trackEl.removeEventListener('load', handleLoad)
     }, [video.captions])
+
     // Počas prehrávania čítame čas pri každom snímku obrazovky (~60x za sekundu),
     // aby sa titulky menili presne, aj pri posune o 0,1 s
     useEffect(() => {
@@ -68,16 +92,25 @@ function VideoPlayer({ video }) {
         videoRef.current.currentTime = time
         setCurrentTime(time) // hneď, nečakáme na udalosť timeupdate
     }
+
     // Kontrola úpravy: vrátime sa o pár sekúnd a úsek prehráme znova
     function replayLast(seconds) {
         const el = videoRef.current
         el.currentTime = Math.max(0, el.currentTime - seconds)
         el.play()
     }
+
+    // Tlačidlo otvorí svoj panel, alebo ho zatvorí, ak je už otvorený
+    function togglePanel(name) {
+        setOpenPanel(openPanel === name ? null : name)
+    }
+
     // Hotovo / Escape: zatvoríme panel a vrátime fokus na tlačidlo, ktoré ho otvorilo
-    function closeTiming() {
-        setIsTimingOpen(false)
-        settingsButtonRef.current.focus()
+    function closePanel() {
+        const button =
+            openPanel === 'captions' ? captionsButtonRef.current : audioButtonRef.current
+        setOpenPanel(null)
+        button.focus()
     }
 
     return (
@@ -135,23 +168,45 @@ function VideoPlayer({ video }) {
                 <section className="card" aria-labelledby="settings-title">
                     <h3 id="settings-title">Nastavenia prehrávania</h3>
                     <p>Titulky: zapnuté · posun {formatOffset(offset)}</p>
+                    <p>
+                        Zvuk: pôvodný {originalVolume} % · opis {descriptionVolume} %
+                    </p>
                     <Button
-                        ref={settingsButtonRef}
-                        aria-expanded={isTimingOpen}
+                        ref={captionsButtonRef}
+                        aria-expanded={openPanel === 'captions'}
                         aria-controls="caption-timing"
-                        onClick={() => setIsTimingOpen(!isTimingOpen)}
+                        onClick={() => togglePanel('captions')}
                     >
                         Nastavenia titulkov
                     </Button>
+                    <Button
+                        ref={audioButtonRef}
+                        aria-expanded={openPanel === 'audio'}
+                        aria-controls="audio-settings"
+                        onClick={() => togglePanel('audio')}
+                    >
+                        Nastavenia zvuku
+                    </Button>
                 </section>
 
-                {isTimingOpen && (
+                {openPanel === 'captions' && (
                     <CaptionTimingPanel
                         id="caption-timing"
                         offset={offset}
                         onChange={setOffset}
                         onReplay={() => replayLast(5)}
-                        onClose={closeTiming}
+                        onClose={closePanel}
+                    />
+                )}
+
+                {openPanel === 'audio' && (
+                    <AudioPanel
+                        id="audio-settings"
+                        originalVolume={originalVolume}
+                        descriptionVolume={descriptionVolume}
+                        onOriginalChange={setOriginalVolume}
+                        onDescriptionChange={setDescriptionVolume}
+                        onClose={closePanel}
                     />
                 )}
             </div>
