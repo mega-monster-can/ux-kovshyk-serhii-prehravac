@@ -1,0 +1,32 @@
+WEBVTT
+
+NOTE Testovacie titulky. Každý titulok patrí k času uvedenému v texte,
+ale v súbore je zámerne o 1 s neskôr (scenár PP01: oneskorené titulky).
+
+1
+00:00:06.000 --> 00:00:09.000
+Titulok 1 – patrí k času 00:05
+
+2
+00:00:11.000 --> 00:00:14.000
+Titulok 2 – patrí k času 00:10
+
+3
+00:00:16.000 --> 00:00:19.000
+Titulok 3 – patrí k času 00:15
+
+4
+00:00:21.000 --> 00:00:24.000
+Titulok 4 – patrí k času 00:20
+
+5
+00:00:26.000 --> 00:00:29.000
+Titulok 5 – patrí k času 00:25
+
+6
+00:00:31.000 --> 00:00:34.000
+Titulok 6 – patrí k času 00:30
+
+7
+00:00:36.000 --> 00:00:39.000
+Titulok 7 – patrí k času 00:35

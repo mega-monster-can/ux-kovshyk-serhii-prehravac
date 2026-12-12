@@ -1,15 +1,37 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Button from './Button.jsx'
+import CaptionOverlay from './CaptionOverlay.jsx'
 import { formatTime } from '../utils/formatTime.js'
 import './VideoPlayer.css'
 
 function VideoPlayer({ video }) {
-    // Odkaz na skutočný prvok <video>, aby sme ho mohli ovládať
+    // Odkazy na skutočné prvky <video> a <track>
     const videoRef = useRef(null)
+    const trackRef = useRef(null)
 
     const [isPlaying, setIsPlaying] = useState(false)
     const [currentTime, setCurrentTime] = useState(0)
     const [duration, setDuration] = useState(0)
+    const [cues, setCues] = useState([])
+
+    // Načítanie titulkov zo súboru WebVTT
+    useEffect(() => {
+        const trackEl = trackRef.current
+        const track = trackEl.track
+
+        // "hidden": prehliadač titulky načíta, ale nekreslí ich sám
+        track.mode = 'hidden'
+
+        function handleLoad() {
+            setCues(Array.from(track.cues))
+        }
+
+        trackEl.addEventListener('load', handleLoad)
+        // Ak bol súbor načítaný ešte pred pridaním poslucháča
+        if (trackEl.readyState === 2) handleLoad()
+
+        return () => trackEl.removeEventListener('load', handleLoad)
+    }, [video.captions])
 
     function togglePlay() {
         const el = videoRef.current
@@ -19,23 +41,38 @@ function VideoPlayer({ video }) {
             el.pause()
         }
     }
+
     // Posun vo videu: hodnota posuvníka = čas v sekundách
     function handleSeek(e) {
         const time = Number(e.target.value)
         videoRef.current.currentTime = time
         setCurrentTime(time) // hneď, nečakáme na udalosť timeupdate
     }
+
     return (
         <section className="player" aria-label="Prehrávač videa">
-            <video
-                ref={videoRef}
-                className="player-video"
-                src={video.src}
-                onPlay={() => setIsPlaying(true)}
-                onPause={() => setIsPlaying(false)}
-                onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
-                onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
-            />
+            <div className="player-screen">
+                <video
+                    ref={videoRef}
+                    className="player-video"
+                    src={video.src}
+                    onPlay={() => setIsPlaying(true)}
+                    onPause={() => setIsPlaying(false)}
+                    onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+                    onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
+                >
+                    <track
+                        ref={trackRef}
+                        kind="captions"
+                        srcLang="sk"
+                        label="Slovenčina"
+                        src={video.captions}
+                    />
+                </video>
+
+                <CaptionOverlay cues={cues} currentTime={currentTime} />
+            </div>
+
             <input
                 type="range"
                 className="player-progress"
@@ -47,6 +84,7 @@ function VideoPlayer({ video }) {
                 aria-label="Pozícia vo videu"
                 aria-valuetext={`${formatTime(currentTime)} z ${formatTime(duration)}`}
             />
+
             <div className="player-controls">
                 <Button variant="primary" onClick={togglePlay}>
                     {isPlaying ? 'Pozastaviť' : 'Prehrať'}

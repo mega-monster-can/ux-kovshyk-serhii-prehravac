@@ -4,7 +4,13 @@
     gap: var(--sds-size-space-300);
 }
 
+/* Obal pre video a titulky: titulky sa umiestňujú voči nemu */
+.player-screen {
+    position: relative;
+}
+
 .player-video {
+    display: block;
     width: 100%;
     aspect-ratio: 16 / 9;
     background: var(--sds-color-black-1000);
@@ -17,6 +23,7 @@
     align-items: center;
     gap: var(--sds-size-space-400);
 }
+
 /* Posuvník: farba zo SDS, výška 44 px kvôli dotyku */
 .player-progress {
     width: 100%;
@@ -25,6 +32,7 @@
     accent-color: var(--sds-color-background-brand-default);
     cursor: pointer;
 }
+
 /* Číslice rovnakej šírky, aby čas pri zmene "neskákal" */
 .player-time {
     font-variant-numeric: tabular-nums;
