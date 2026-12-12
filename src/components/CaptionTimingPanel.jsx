@@ -1,13 +1,18 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Button from './Button.jsx'
-import { formatOffset, describeOffset } from '../utils/formatOffset.js'
+import {
+    formatOffset,
+    formatSeconds,
+    describeOffset,
+} from '../utils/formatOffset.js'
 import './CaptionTimingPanel.css'
 
-const STEP = 0.5 // krok jednej úpravy v sekundách
+const STEPS = [0.1, 0.5, 1] // možné kroky jednej úpravy v sekundách
 const LIMIT = 10 // najväčší posun oboma smermi
 
 function CaptionTimingPanel({ id, offset, onChange, onClose }) {
     const headingRef = useRef(null)
+    const [step, setStep] = useState(0.5)
 
     // Po otvorení presunieme fokus na nadpis, čítačka ho hneď prečíta
     useEffect(() => {
@@ -46,9 +51,27 @@ function CaptionTimingPanel({ id, offset, onChange, onClose }) {
                 Mínus = titulky skôr. Plus = titulky neskôr. Zmena sa použije ihneď.
             </p>
 
+            {/* Skupina prepínačov: šípky menia výber, čítačka oznámi "2 z 3" */}
+            <fieldset className="timing-steps">
+                <legend>Veľkosť kroku</legend>
+                <div className="timing-steps-options">
+                    {STEPS.map((value) => (
+                        <label key={value} className="timing-step">
+                            <input
+                                type="radio"
+                                name={`${id}-step`}
+                                checked={step === value}
+                                onChange={() => setStep(value)}
+                            />
+                            {formatSeconds(value)}
+                        </label>
+                    ))}
+                </div>
+            </fieldset>
+
             <div className="timing-buttons">
-                <Button onClick={() => shift(-STEP)}>Titulky skôr</Button>
-                <Button onClick={() => shift(STEP)}>Titulky neskôr</Button>
+                <Button onClick={() => shift(-step)}>Titulky skôr</Button>
+                <Button onClick={() => shift(step)}>Titulky neskôr</Button>
             </div>
 
             <Button onClick={() => onChange(0)}>Obnoviť pôvodné časovanie (0 s)</Button>

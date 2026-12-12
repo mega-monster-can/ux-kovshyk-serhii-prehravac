@@ -19,3 +19,39 @@
     grid-template-columns: 1fr 1fr;
     gap: var(--sds-size-space-300);
 }
+/* Prepínače kroku: celé políčko je klikateľné, výška 44 px */
+.timing-steps {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.timing-steps legend {
+    padding: 0;
+    margin-bottom: var(--sds-size-space-200);
+    font: var(--sds-font-body-strong);
+}
+
+.timing-steps-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sds-size-space-300);
+}
+
+.timing-step {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sds-size-space-200);
+    min-height: 2.75rem;
+    padding: 0 var(--sds-size-space-400);
+    border: var(--sds-size-stroke-border) solid var(--sds-color-border-default-default);
+    border-radius: var(--sds-size-radius-200);
+    cursor: pointer;
+}
+
+.timing-step input {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+    accent-color: var(--sds-color-background-brand-default);
+}

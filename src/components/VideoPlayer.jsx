@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
+import { formatOffset } from '../utils/formatOffset.js'
+import { formatTime } from '../utils/formatTime.js'
 import Button from './Button.jsx'
 import CaptionOverlay from './CaptionOverlay.jsx'
 import CaptionTimingPanel from './CaptionTimingPanel.jsx'
-import { formatTime } from '../utils/formatTime.js'
-import { formatOffset } from '../utils/formatOffset.js'
 import './VideoPlayer.css'
 
 function VideoPlayer({ video }) {
@@ -37,6 +37,20 @@ function VideoPlayer({ video }) {
 
         return () => trackEl.removeEventListener('load', handleLoad)
     }, [video.captions])
+    // Počas prehrávania čítame čas pri každom snímku obrazovky (~60x za sekundu),
+    // aby sa titulky menili presne, aj pri posune o 0,1 s
+    useEffect(() => {
+        if (!isPlaying) return
+
+        let frameId
+        function tick() {
+            setCurrentTime(videoRef.current.currentTime)
+            frameId = requestAnimationFrame(tick)
+        }
+        frameId = requestAnimationFrame(tick)
+
+        return () => cancelAnimationFrame(frameId)
+    }, [isPlaying])
 
     function togglePlay() {
         const el = videoRef.current
