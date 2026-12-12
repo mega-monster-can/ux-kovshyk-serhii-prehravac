@@ -1,0 +1,6 @@
+.video-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sds-size-space-300);
+}
+

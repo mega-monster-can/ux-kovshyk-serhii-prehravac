@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
+import { useAudioDescription } from '../hooks/useAudioDescription.js'
+import { usePersistentState } from '../hooks/usePersistentState.js'
+import { formatOffset } from '../utils/formatOffset.js'
+import { formatTime } from '../utils/formatTime.js'
+import AudioPanel from './AudioPanel.jsx'
 import Button from './Button.jsx'
 import CaptionOverlay from './CaptionOverlay.jsx'
 import CaptionTimingPanel from './CaptionTimingPanel.jsx'
-import AudioPanel from './AudioPanel.jsx'
-import { formatTime } from '../utils/formatTime.js'
-import { formatOffset } from '../utils/formatOffset.js'
-import { usePersistentState } from '../hooks/usePersistentState.js'
-import { useAudioDescription } from '../hooks/useAudioDescription.js'
+import MixedAudioPanel from './MixedAudioPanel.jsx'
 import './VideoPlayer.css'
 
 function VideoPlayer({ video }) {
@@ -169,7 +170,9 @@ function VideoPlayer({ video }) {
                     <h3 id="settings-title">Nastavenia prehrávania</h3>
                     <p>Titulky: zapnuté · posun {formatOffset(offset)}</p>
                     <p>
-                        Zvuk: pôvodný {originalVolume} % · opis {descriptionVolume} %
+                        {video.audioDescription
+                            ? `Zvuk: pôvodný ${originalVolume} % · opis ${descriptionVolume} %`
+                            : `Zvuk: spoločná stopa · hlasitosť ${originalVolume} %`}
                     </p>
                     <Button
                         ref={captionsButtonRef}
@@ -199,13 +202,22 @@ function VideoPlayer({ video }) {
                     />
                 )}
 
-                {openPanel === 'audio' && (
+                {openPanel === 'audio' && video.audioDescription && (
                     <AudioPanel
                         id="audio-settings"
                         originalVolume={originalVolume}
                         descriptionVolume={descriptionVolume}
                         onOriginalChange={setOriginalVolume}
                         onDescriptionChange={setDescriptionVolume}
+                        onClose={closePanel}
+                    />
+                )}
+
+                {openPanel === 'audio' && !video.audioDescription && (
+                    <MixedAudioPanel
+                        id="audio-settings"
+                        volume={originalVolume}
+                        onChange={setOriginalVolume}
                         onClose={closePanel}
                     />
                 )}

@@ -3,7 +3,14 @@ import Button from './Button.jsx'
 
 // Spoločný základ pre panely nastavení:
 // fokus na nadpis po otvorení, Escape a tlačidlo na zatvorenie
-function SettingsPanel({ id, title, closeLabel = 'Hotovo', onClose, children }) {
+function SettingsPanel({
+    id,
+    title,
+    closeLabel = 'Hotovo',
+    describedBy,
+    onClose,
+    children,
+}) {
     const headingRef = useRef(null)
 
     // Po otvorení presunieme fokus na nadpis, čítačka ho hneď prečíta
@@ -23,7 +30,13 @@ function SettingsPanel({ id, title, closeLabel = 'Hotovo', onClose, children }) 
             aria-labelledby={`${id}-title`}
             onKeyDown={handleKeyDown}
         >
-            <h3 id={`${id}-title`} ref={headingRef} tabIndex={-1}>
+            {/* aria-describedby: čítačka po nadpise prečíta aj dôležité vysvetlenie */}
+            <h3
+                id={`${id}-title`}
+                ref={headingRef}
+                tabIndex={-1}
+                aria-describedby={describedBy}
+            >
                 {title}
             </h3>
 
