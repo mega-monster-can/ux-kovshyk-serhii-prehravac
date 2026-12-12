@@ -6,7 +6,10 @@ import './VideoList.css'
 function VideoList({ videos, selectedId, onSelect }) {
     return (
         // група кнопок з назвою для čítačky
-        <div className="video-list" role="group" aria-label="Výber videa">
+        // fieldset = група кнопок, legend = назва групи для čítačky
+        // (linter radil fieldset namiesto role="group")
+        <fieldset className="video-list">
+            <legend className="visually-hidden">Výber videa</legend>
             {/* на кожне відео одна кнопка */}
             {videos.map((video) => (
                 <Button
@@ -19,7 +22,7 @@ function VideoList({ videos, selectedId, onSelect }) {
                     {video.title}
                 </Button>
             ))}
-        </div>
+        </fieldset>
     )
 }
 

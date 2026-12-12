@@ -3,4 +3,9 @@
     display: flex;
     flex-wrap: wrap; /* якщо не влазять то переносяться вниз */
     gap: var(--sds-size-space-300);
+        /* прибираю стандартну рамку і відступи fieldset */
+            min-width: 0;
+            margin: 0;
+            padding: 0;
+            border: 0;
 }

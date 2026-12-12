@@ -60,6 +60,8 @@ function VolumeControl({ id, label, value, onChange }) {
             </div>
 
             {/* не видно, але čítačka прочитає */}
+            {/* role="status" namiesto <output> - istejsie pre citacky */}
+            {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role */}
             <span className="visually-hidden" role="status">
                 {announcement}
             </span>

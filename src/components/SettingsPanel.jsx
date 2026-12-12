@@ -26,6 +26,9 @@ function SettingsPanel({
     }
 
     return (
+        // linter tu hlasi chybu, ale je to ok: section sama nie je interaktivna,
+        // len chyta Escape z tlacidiel a posuvnikov vnutri (udalost "vybubla" hore)
+        // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
         <section
             id={id}
             className="card"

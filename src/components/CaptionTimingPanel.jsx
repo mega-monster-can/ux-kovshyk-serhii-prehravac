@@ -27,6 +27,8 @@ function CaptionTimingPanel({ id, offset, onChange, onReplay, onClose }) {
     return (
         <SettingsPanel id={id} title="Časovanie titulkov" onClose={onClose}>
             {/* role status - čítačka скаже кожну зміну */}
+            {/* linter radi <output>, ale role="status" citacky podporuju istejsie */}
+            {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role */}
             <p className="timing-status" role="status">
                 <span className="timing-value">
                     Použitý posun: {formatOffset(offset)}
