@@ -1,3 +1,4 @@
+/* aktualny posun velkym + opis pod nim */
 .timing-status {
     display: flex;
     flex-direction: column;
@@ -13,13 +14,16 @@
     color: var(--sds-color-text-default-secondary);
 }
 
+/* dve tlacidla vedla seba */
 .timing-buttons {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr 1fr; /* 2 однакові колонки */
     gap: var(--sds-size-space-300);
 }
-/* Prepínače kroku: celé políčko je klikateľné, výška 44 px */
+
+/* prepinace kroku, vyska 44 px */
 .timing-steps {
+    /* прибираю стандартну рамку fieldset */
     margin: 0;
     padding: 0;
     border: 0;
@@ -43,7 +47,8 @@
     gap: var(--sds-size-space-200);
     min-height: 2.75rem;
     padding: 0 var(--sds-size-space-400);
-    border: var(--sds-size-stroke-border) solid var(--sds-color-border-default-default);
+    border: var(--sds-size-stroke-border) solid
+        var(--sds-color-border-default-default);
     border-radius: var(--sds-size-radius-200);
     cursor: pointer;
 }

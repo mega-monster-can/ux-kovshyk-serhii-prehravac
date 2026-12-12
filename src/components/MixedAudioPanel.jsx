@@ -1,15 +1,16 @@
+// zvuk pre video kde je opis uz zmiesany (PP02-P)
+// nerobime falosne dva posuvniky, len celkova hlasitost
 import SettingsPanel from './SettingsPanel.jsx'
 import VolumeControl from './VolumeControl.jsx'
 import './MixedAudioPanel.css'
 
-// Nastavenia zvuku pre video, kde je opis už zmiešaný so zvukom (scenár PP02-P).
-// Rozhranie nepredstiera oddelené ovládanie: ponúkne iba celkovú hlasitosť.
 function MixedAudioPanel({ id, volume, onChange, onClose }) {
     return (
         <SettingsPanel
             id={id}
             title="Nastavenia zvuku"
             closeLabel="Pokračovať vo videu"
+            // попередження читається з заголовком, навіть якщо одразу тиснуть Tab
             describedBy={`${id}-notice`}
             onClose={onClose}
         >
@@ -18,11 +19,12 @@ function MixedAudioPanel({ id, volume, onChange, onClose }) {
                     Samostatná hlasitosť opisu nie je dostupná.
                 </p>
                 <p>
-                    Zvukový opis je v tomto videu už zmiešaný s pôvodným zvukom. Ich
-                    hlasitosť nemožno upraviť oddelene.
+                    Zvukový opis je v tomto videu už zmiešaný s pôvodným zvukom.
+                    Ich hlasitosť nemožno upraviť oddelene.
                 </p>
             </div>
 
+            {/* одна гучність на все */}
             <VolumeControl
                 id={`${id}-total`}
                 label="Celková hlasitosť"

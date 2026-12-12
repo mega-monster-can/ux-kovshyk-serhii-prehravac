@@ -1,75 +1,84 @@
-/* Všetky tokeny Simple Design System: farby, rozostupy, písmo */
-@import "./styles/sds-theme.css";
+/* globalne styly pre celu stranku */
+
+/* тут всі змінні з SDS (кольори, відступи, шрифти) */
+@import './styles/sds-theme.css';
 
 :root {
-  /* Farba fokusu prevzatá zo SDS (index.css v repozitári figma/sds) */
-  --focus-ring-color: rgb(0, 106, 255);
+    /* farba fokusu zo SDS */
+    --focus-ring-color: rgb(0, 106, 255);
 }
 
+/* щоб padding не збільшував ширину */
 *,
 *::before,
 *::after {
-  box-sizing: border-box;
+    box-sizing: border-box;
 }
 
 body {
-  margin: 0;
-  background: var(--sds-color-background-default-default);
-  color: var(--sds-color-text-default-default);
-  font: var(--sds-font-body-base);
-  line-height: 1.5;
+    margin: 0;
+    background: var(--sds-color-background-default-default);
+    color: var(--sds-color-text-default-default);
+    font: var(--sds-font-body-base);
+    line-height: 1.5; /* щоб текст легше читався */
 }
 
+/* прибираю відступи браузера, роблю свої через gap */
 h1,
 h2,
-h3 {
-  font: var(--sds-font-body-strong);
-  font-size: var(--sds-typography-body-size-large);
-}
-
-/* Karta podľa SDS: rámček, zaoblenie, vnútorný odstup */
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sds-size-space-400);
-  padding: var(--sds-size-space-600);
-  border: var(--sds-size-stroke-border) solid var(--sds-color-border-default-default);
-  border-radius: var(--sds-size-radius-200);
-  background: var(--sds-color-background-default-default);
-}
 h3,
 p {
-  margin: 0;
+    margin: 0;
 }
 
 h1 {
-  font: var(--sds-font-heading);
+    font: var(--sds-font-heading);
 }
 
 h2 {
-  font: var(--sds-font-subheading);
+    font: var(--sds-font-subheading);
 }
 
-/* Viditeľný fokus pri ovládaní klávesnicou */
+h3 {
+    font: var(--sds-font-body-strong);
+    font-size: var(--sds-typography-body-size-large);
+}
+
+/* karta ako v SDS */
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sds-size-space-400);
+    padding: var(--sds-size-space-600);
+    border: var(--sds-size-stroke-border) solid
+        var(--sds-color-border-default-default);
+    border-radius: var(--sds-size-radius-200);
+    background: var(--sds-color-background-default-default);
+}
+
+/* fokus musi byt vidiet (WCAG 2.4.7) */
+/* рамка тільки коли ходиш Tab-ом, на клік мишкою нема */
 :focus-visible {
-  outline: var(--sds-size-stroke-focus-ring) solid var(--focus-ring-color);
-  outline-offset: 2px;
-}
-/* Pomocný text v paneloch nastavení */
-.panel-help {
-  font: var(--sds-font-body-small);
-  color: var(--sds-color-text-default-secondary);
+    outline: var(--sds-size-stroke-focus-ring) solid var(--focus-ring-color);
+    outline-offset: 2px;
 }
 
-/* Text len pre čítačku: na obrazovke nie je vidieť, čítačka ho prečíta */
+/* maly sivy text v paneloch */
+.panel-help {
+    font: var(--sds-font-body-small);
+    color: var(--sds-color-text-default-secondary);
+}
+
+/* text len pre citacku, na obrazovke nie je */
+/* display none не можна, бо тоді čítačka теж не прочитає */
 .visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
 }

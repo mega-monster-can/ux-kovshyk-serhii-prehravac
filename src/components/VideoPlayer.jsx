@@ -1,31 +1,35 @@
+// prehravac - video, titulky, tlacidla a panely nastaveni (PP01, PP02)
+// tu je stav ktory potrebuje viac komponentov
 import { useEffect, useRef, useState } from 'react'
-import { useAudioDescription } from '../hooks/useAudioDescription.js'
-import { usePersistentState } from '../hooks/usePersistentState.js'
-import { formatOffset } from '../utils/formatOffset.js'
-import { formatTime } from '../utils/formatTime.js'
-import AudioPanel from './AudioPanel.jsx'
 import Button from './Button.jsx'
 import CaptionOverlay from './CaptionOverlay.jsx'
 import CaptionTimingPanel from './CaptionTimingPanel.jsx'
+import AudioPanel from './AudioPanel.jsx'
 import MixedAudioPanel from './MixedAudioPanel.jsx'
+import { formatTime } from '../utils/formatTime.js'
+import { formatOffset } from '../utils/formatOffset.js'
+import { usePersistentState } from '../hooks/usePersistentState.js'
+import { useAudioDescription } from '../hooks/useAudioDescription.js'
 import './VideoPlayer.css'
 
 function VideoPlayer({ video }) {
-    // Odkazy na skutočné prvky <video>, <track> a na tlačidlá nastavení
+    // ref-и на video, track і кнопки
+    // через ref можна робити play, pause, focus
     const videoRef = useRef(null)
     const trackRef = useRef(null)
     const captionsButtonRef = useRef(null)
     const audioButtonRef = useRef(null)
 
-    const [isPlaying, setIsPlaying] = useState(false)
-    const [currentTime, setCurrentTime] = useState(0)
-    const [duration, setDuration] = useState(0)
-    const [cues, setCues] = useState([])
+    const [isPlaying, setIsPlaying] = useState(false) // грає чи ні
+    const [currentTime, setCurrentTime] = useState(0) // поточний час
+    const [duration, setDuration] = useState(0) // довжина відео
+    const [cues, setCues] = useState([]) // титри з .vtt
 
-    // Ktorý panel je otvorený: null, 'captions' alebo 'audio'
+    // ktory panel je otvoreny: null, 'captions' alebo 'audio'
     const [openPanel, setOpenPanel] = useState(null)
 
-    // Nastavenia uložené zvlášť pre každé video
+    // nastavenia ulozene pre kazde video zvlast
+    // тримаю тут бо треба і панелям і титрам/звуку
     const [offset, setOffset] = usePersistentState(`offset-${video.id}`, 0)
     const [originalVolume, setOriginalVolume] = usePersistentState(
         `volume-original-${video.id}`,
@@ -36,48 +40,52 @@ function VideoPlayer({ video }) {
         40,
     )
 
-    // Samostatná stopa opisu ide spolu s videom a má vlastnú hlasitosť
+    // opis ide spolu s videom, ma vlastnu hlasitost
     useAudioDescription(videoRef, video.audioDescription, descriptionVolume)
 
-    // Hlasitosť pôvodného zvuku videa: 0 – 100 % -> 0 – 1
+    // hlasitost videa
     useEffect(() => {
-        videoRef.current.volume = originalVolume / 100
+        videoRef.current.volume = originalVolume / 100 // volume треба 0-1, тому /100
     }, [originalVolume])
 
-    // Načítanie titulkov zo súboru WebVTT
+    // nacitanie titulkov z .vtt
+    // useEffect йде після малювання, тому track вже є
     useEffect(() => {
         const trackEl = trackRef.current
         const track = trackEl.track
 
-        // "hidden": prehliadač titulky načíta, ale nekreslí ich sám
+        // hidden = prehliadac ich nacita ale neukaze, kreslime sami
         track.mode = 'hidden'
 
+        // файл завантажився -> кладем титри в cues
         function handleLoad() {
             setCues(Array.from(track.cues))
         }
 
         trackEl.addEventListener('load', handleLoad)
-        // Ak bol súbor načítaný ešte pred pridaním poslucháča
+        // якщо файл вже завантажився раніше
         if (trackEl.readyState === 2) handleLoad()
 
+        // прибираєм слухача
         return () => trackEl.removeEventListener('load', handleLoad)
-    }, [video.captions])
+    }, [video.captions]) // знову тільки якщо змінився файл титрів
 
-    // Počas prehrávania čítame čas pri každom snímku obrazovky (~60x za sekundu),
-    // aby sa titulky menili presne, aj pri posune o 0,1 s
+    // pocas prehravania beriem cas ~60x za sekundu
+    // bo timeupdate je moc pomaly pre krok 0,1 s
     useEffect(() => {
-        if (!isPlaying) return
+        if (!isPlaying) return // на паузі не треба
 
         let frameId
         function tick() {
             setCurrentTime(videoRef.current.currentTime)
-            frameId = requestAnimationFrame(tick)
+            frameId = requestAnimationFrame(tick) // і знов на наступний кадр
         }
         frameId = requestAnimationFrame(tick)
 
-        return () => cancelAnimationFrame(frameId)
+        return () => cancelAnimationFrame(frameId) // пауза -> стоп
     }, [isPlaying])
 
+    // prehrat / pozastavit
     function togglePlay() {
         const el = videoRef.current
         if (el.paused) {
@@ -85,48 +93,59 @@ function VideoPlayer({ video }) {
         } else {
             el.pause()
         }
+        // isPlaying тут не міняю, це роблять onPlay / onPause
     }
 
-    // Posun vo videu: hodnota posuvníka = čas v sekundách
+    // posuvnik = cas v sekundach
     function handleSeek(e) {
         const time = Number(e.target.value)
         videoRef.current.currentTime = time
-        setCurrentTime(time) // hneď, nečakáme na udalosť timeupdate
+        setCurrentTime(time) // одразу, бо інакше стрілки глючать
     }
 
-    // Kontrola úpravy: vrátime sa o pár sekúnd a úsek prehráme znova
+    // vrati sa o par sekund a prehra znova (krok 3 PP01)
     function replayLast(seconds) {
         const el = videoRef.current
-        el.currentTime = Math.max(0, el.currentTime - seconds)
+        el.currentTime = Math.max(0, el.currentTime - seconds) // щоб не було мінус
         el.play()
     }
 
-    // Tlačidlo otvorí svoj panel, alebo ho zatvorí, ak je už otvorený
+    // otvori panel, alebo zavrie ak uz je otvoreny
     function togglePanel(name) {
         setOpenPanel(openPanel === name ? null : name)
     }
 
-    // Hotovo / Escape: zatvoríme panel a vrátime fokus na tlačidlo, ktoré ho otvorilo
+    // hotovo / escape - zavrie panel a fokus ide spat na tlacidlo
+    // інакше фокус губиться і юзер з клавіатурою летить на початок
     function closePanel() {
         const button =
-            openPanel === 'captions' ? captionsButtonRef.current : audioButtonRef.current
+            openPanel === 'captions'
+                ? captionsButtonRef.current
+                : audioButtonRef.current
         setOpenPanel(null)
         button.focus()
     }
 
     return (
         <section className="player" aria-label="Prehrávač videa">
+            {/* ліва частина: відео, повзунок, кнопки */}
             <div className="player-main">
                 <div className="player-screen">
                     <video
                         ref={videoRef}
                         className="player-video"
                         src={video.src}
+                        // стан беру з подій самого відео
                         onPlay={() => setIsPlaying(true)}
                         onPause={() => setIsPlaying(false)}
-                        onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
-                        onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
+                        onTimeUpdate={(e) =>
+                            setCurrentTime(e.currentTarget.currentTime)
+                        }
+                        onLoadedMetadata={(e) =>
+                            setDuration(e.currentTarget.duration)
+                        }
                     >
+                        {/* титри, браузер сам читає .vtt */}
                         <track
                             ref={trackRef}
                             kind="captions"
@@ -136,6 +155,7 @@ function VideoPlayer({ video }) {
                         />
                     </video>
 
+                    {/* наші титри поверх відео */}
                     <CaptionOverlay
                         cues={cues}
                         currentTime={currentTime}
@@ -143,6 +163,7 @@ function VideoPlayer({ video }) {
                     />
                 </div>
 
+                {/* posuvnik, стрілки +-1 s, Home/End */}
                 <input
                     type="range"
                     className="player-progress"
@@ -151,8 +172,8 @@ function VideoPlayer({ video }) {
                     step={1}
                     value={currentTime}
                     onChange={handleSeek}
-                    aria-label="Pozícia vo videu"
-                    aria-valuetext={`${formatTime(currentTime)} z ${formatTime(duration)}`}
+                    aria-label="Pozícia vo videu" // назва для čítačky
+                    aria-valuetext={`${formatTime(currentTime)} z ${formatTime(duration)}`} // що скаже čítačka
                 />
 
                 <div className="player-controls">
@@ -165,19 +186,22 @@ function VideoPlayer({ video }) {
                 </div>
             </div>
 
+            {/* права частина (на телефоні під відео) */}
             <div className="player-side">
+                {/* suhrn nastaveni + tlacidla na panely */}
                 <section className="card" aria-labelledby="settings-title">
                     <h3 id="settings-title">Nastavenia prehrávania</h3>
                     <p>Titulky: zapnuté · posun {formatOffset(offset)}</p>
                     <p>
+                        {/* ? : = якщо / інакше */}
                         {video.audioDescription
                             ? `Zvuk: pôvodný ${originalVolume} % · opis ${descriptionVolume} %`
                             : `Zvuk: spoločná stopa · hlasitosť ${originalVolume} %`}
                     </p>
                     <Button
                         ref={captionsButtonRef}
-                        aria-expanded={openPanel === 'captions'}
-                        aria-controls="caption-timing"
+                        aria-expanded={openPanel === 'captions'} // čítačka скаже rozbalené / zbalené
+                        aria-controls="caption-timing" // яку панель відкриває
                         onClick={() => togglePanel('captions')}
                     >
                         Nastavenia titulkov
@@ -192,6 +216,7 @@ function VideoPlayer({ video }) {
                     </Button>
                 </section>
 
+                {/* panel titulkov (PP01) */}
                 {openPanel === 'captions' && (
                     <CaptionTimingPanel
                         id="caption-timing"
@@ -202,6 +227,7 @@ function VideoPlayer({ video }) {
                     />
                 )}
 
+                {/* oddelene stopy - dve hlasitosti (PP02-H) */}
                 {openPanel === 'audio' && video.audioDescription && (
                     <AudioPanel
                         id="audio-settings"
@@ -213,6 +239,7 @@ function VideoPlayer({ video }) {
                     />
                 )}
 
+                {/* spolocna stopa - len celkova hlasitost (PP02-P) */}
                 {openPanel === 'audio' && !video.audioDescription && (
                     <MixedAudioPanel
                         id="audio-settings"

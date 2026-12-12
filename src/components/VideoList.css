@@ -1,6 +1,6 @@
+/* tlacidla videi v riadku */
 .video-list {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: wrap; /* якщо не влазять то переносяться вниз */
     gap: var(--sds-size-space-300);
 }
-

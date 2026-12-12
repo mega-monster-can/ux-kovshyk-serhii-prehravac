@@ -1,11 +1,14 @@
-/* Upozornenie podľa komponentu Notification v SDS, farby varovania */
+/* upozornenie ako Notification v SDS, zlte */
+/* контраст 12,5:1, треба мінімум 4,5:1 */
 .notice {
     display: flex;
     flex-direction: column;
     gap: var(--sds-size-space-100);
     padding: var(--sds-size-space-400);
     border-radius: var(--sds-size-radius-200);
-    box-shadow: inset 0 0 0 var(--sds-size-stroke-border) var(--sds-color-border-warning-default);
+    /* рамка через тінь як в SDS */
+    box-shadow: inset 0 0 0 var(--sds-size-stroke-border)
+        var(--sds-color-border-warning-default);
     background: var(--sds-color-background-warning-tertiary);
     color: var(--sds-color-text-warning-on-warning-tertiary);
 }

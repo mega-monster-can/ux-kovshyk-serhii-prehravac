@@ -1,13 +1,15 @@
-/* Mobil: všetko pod sebou. Široká obrazovka: video vľavo, nastavenia vpravo */
+/* mobil - vsetko pod sebou, pc - video vlavo, nastavenia vpravo */
 .player {
     display: grid;
     gap: var(--sds-size-space-600);
 }
 
+/* від 960px дві колонки, відео ширше */
 @media (min-width: 60rem) {
     .player {
         grid-template-columns: minmax(0, 2fr) minmax(18rem, 1fr);
         align-items: start;
+        /* щоб колонки не тягнулись по висоті */
     }
 }
 
@@ -18,25 +20,28 @@
     gap: var(--sds-size-space-300);
 }
 
-/* Obal pre video a titulky: titulky sa umiestňujú voči nemu */
+/* obal pre video + titulky */
 .player-screen {
     position: relative;
+    /* щоб титри рахувались від нього */
 }
 
 .player-video {
     display: block;
+    /* прибирає щілину під відео */
     width: 100%;
     aspect-ratio: 16 / 9;
     background: var(--sds-color-black-1000);
     border-radius: var(--sds-size-radius-200);
 }
 
-/* Posuvník: farba zo SDS, výška 44 px kvôli dotyku */
+/* posuvnik, 44 px kvoli prstu */
 .player-progress {
     width: 100%;
     height: 2.75rem;
     margin: 0;
     accent-color: var(--sds-color-background-brand-default);
+    /* колір */
     cursor: pointer;
 }
 
@@ -47,7 +52,30 @@
     gap: var(--sds-size-space-400);
 }
 
-/* Číslice rovnakej šírky, aby čas pri zmene "neskákal" */
+/* cisla rovnako siroke, aby cas neskakal */
 .player-time {
     font-variant-numeric: tabular-nums;
+}
+
+/* na mobile (uzky a dost vysoky displej) video ostane hore pri scrollovani,
+   aby bolo vidiet titulky aj ked menis nastavenia pod nim */
+@media (max-width: 59.99rem) and (min-height: 37.5rem) {
+
+    /* коли ходиш Tab-ом, браузер не ховає елемент під відео (WCAG 2.4.11) */
+    /* висота відео ~56.25vw (16:9) + повзунок і кнопки ~7rem */
+    html {
+        scroll-padding-top: calc(56.25vw + 7rem);
+    }
+
+    .player-main {
+        position: sticky;
+        /* прилипає до верху екрана */
+        top: 0;
+        z-index: 1;
+        /* над панелями, які їдуть під ним */
+        padding-bottom: var(--sds-size-space-300);
+        background: var(--sds-color-background-default-default);
+        /* щоб текст знизу не просвічував */
+        border-bottom: var(--sds-size-stroke-border) solid var(--sds-color-border-default-default);
+    }
 }

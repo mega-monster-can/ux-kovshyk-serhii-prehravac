@@ -1,8 +1,10 @@
+// spolocny panel pre nastavenia (titulky aj zvuk)
+// fokus na nadpis, escape, tlacidlo hotovo
 import { useEffect, useRef } from 'react'
 import Button from './Button.jsx'
 
-// Spoločný základ pre panely nastavení:
-// fokus na nadpis po otvorení, Escape a tlačidlo na zatvorenie
+// children - то що всередині <SettingsPanel>...</SettingsPanel>
+// describedBy - id тексту який čítačka прочитає разом з заголовком
 function SettingsPanel({
     id,
     title,
@@ -13,12 +15,12 @@ function SettingsPanel({
 }) {
     const headingRef = useRef(null)
 
-    // Po otvorení presunieme fokus na nadpis, čítačka ho hneď prečíta
+    // ked sa panel otvori, fokus ide na nadpis
     useEffect(() => {
         headingRef.current.focus()
-    }, [])
+    }, []) // [] = тільки 1 раз
 
-    // Klávesa Escape zatvorí panel rovnako ako tlačidlo
+    // escape zavrie panel
     function handleKeyDown(e) {
         if (e.key === 'Escape') onClose()
     }
@@ -27,10 +29,11 @@ function SettingsPanel({
         <section
             id={id}
             className="card"
-            aria-labelledby={`${id}-title`}
+            aria-labelledby={`${id}-title`} // назва секції = заголовок
             onKeyDown={handleKeyDown}
         >
-            {/* aria-describedby: čítačka po nadpise prečíta aj dôležité vysvetlenie */}
+            {/* aria-describedby - čítačka прочитає ще й пояснення */}
+            {/* tabIndex -1 - табом сюди не попадеш, але з коду можна */}
             <h3
                 id={`${id}-title`}
                 ref={headingRef}

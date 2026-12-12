@@ -1,9 +1,11 @@
+/* jedna hlasitost: nazov, posuvnik, 2 tlacidla */
 .volume {
     display: flex;
     flex-direction: column;
     gap: var(--sds-size-space-200);
 }
 
+/* назва зліва, % справа */
 .volume-header {
     display: flex;
     justify-content: space-between;
@@ -20,6 +22,7 @@
     font-variant-numeric: tabular-nums;
 }
 
+/* 44 px kvoli prstu */
 .volume-slider {
     width: 100%;
     height: 2.75rem;

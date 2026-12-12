@@ -1,9 +1,9 @@
-// Zoznam videí v prehrávači
-// audioDescription: samostatná stopa zvukového opisu, alebo null,
-// ak je opis už zmiešaný so zvukom videa (scenár PP02-P)
+// zoznam videi (lokalne data, bez servera)
+// audioDescription = samostatna stopa opisu, null = opis je uz vo zvuku videa (PP02-P)
+// файли в public/media
 export const videos = [
     {
-        id: 'test',
+        id: 'test', // id, по ньому ще й зберігаються налаштування
         title: 'Technológie okolo nás',
         description: 'Zvukový opis je samostatná stopa.',
         src: '/media/test-video.mp4',
@@ -16,6 +16,6 @@ export const videos = [
         description: 'Zvukový opis je už zmiešaný so zvukom videa.',
         src: '/media/test-video-mix.mp4',
         captions: '/media/test-video.sk.vtt',
-        audioDescription: null,
+        audioDescription: null, // opis вже в звуці відео
     },
 ]

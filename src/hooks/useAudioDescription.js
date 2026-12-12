@@ -1,19 +1,20 @@
+// samostatna stopa opisu, ide spolu s videom
+// ma svoju hlasitost (W3C MAUR DV-6)
 import { useEffect, useRef } from 'react'
 
-// Samostatná stopa zvukového opisu, ktorá ide synchrónne s videom.
-// Má vlastnú hlasitosť, nezávislú od pôvodného zvuku videa.
 export function useAudioDescription(videoRef, src, volume) {
     const audioRef = useRef(null)
 
     useEffect(() => {
-        if (!src) return
+        if (!src) return // нема окремого opisu - виходим
 
         const video = videoRef.current
-        const audio = new Audio(src)
+        const audio = new Audio(src) // невидимий плеєр тільки для opisu
         audio.preload = 'auto'
         audioRef.current = audio
 
-        // Opis vždy nastavíme na rovnaký čas ako video
+        // відео головне, opis за ним
+        // opis na ten isty cas ako video
         function sync() {
             audio.currentTime = video.currentTime
         }
@@ -24,18 +25,22 @@ export function useAudioDescription(videoRef, src, volume) {
         function handlePause() {
             audio.pause()
         }
-        // Ak sa opis a video rozídu o viac ako 0,3 s, znova ich zosúladíme
+        // ak sa rozidu o viac ako 0,3 s, zosuladime
         function handleTimeUpdate() {
-            if (!video.paused && Math.abs(audio.currentTime - video.currentTime) > 0.3) {
+            if (
+                !video.paused &&
+                Math.abs(audio.currentTime - video.currentTime) > 0.3
+            ) {
                 sync()
             }
         }
 
         video.addEventListener('play', handlePlay)
         video.addEventListener('pause', handlePause)
-        video.addEventListener('seeked', sync)
+        video.addEventListener('seeked', sync) // перемотка
         video.addEventListener('timeupdate', handleTimeUpdate)
 
+        // прибирання: старий opis вимикаєм
         return () => {
             audio.pause()
             audioRef.current = null
@@ -46,7 +51,8 @@ export function useAudioDescription(videoRef, src, volume) {
         }
     }, [videoRef, src])
 
-    // Hlasitosť opisu: 0 – 100 % -> 0 – 1
+    // hlasitost opisu (0-100 -> 0-1)
+    // на айфоні (safari) volume не працює, там завжди 100%
     useEffect(() => {
         if (audioRef.current) audioRef.current.volume = volume / 100
     }, [volume, src])

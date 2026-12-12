@@ -1,7 +1,8 @@
+// zvuk ked je opis samostatna stopa (PP02-H)
+// povodny zvuk a opis maju kazdy svoju hlasitost
 import SettingsPanel from './SettingsPanel.jsx'
 import VolumeControl from './VolumeControl.jsx'
 
-// Nastavenia zvuku pre video so samostatnou stopou opisu (scenár PP02-H)
 function AudioPanel({
     id,
     originalVolume,
@@ -17,6 +18,7 @@ function AudioPanel({
                 samostatne.
             </p>
 
+            {/* той самий компонент 2 рази, різні props */}
             <VolumeControl
                 id={`${id}-original`}
                 label="Pôvodný zvuk"
@@ -32,8 +34,8 @@ function AudioPanel({
             />
 
             <p className="panel-help">
-                Zmena sa použije ihneď. Hotovo zatvorí nastavenia a zachová zvolené
-                hodnoty.
+                Zmena sa použije ihneď. Hotovo zatvorí nastavenia a zachová
+                zvolené hodnoty.
             </p>
         </SettingsPanel>
     )
