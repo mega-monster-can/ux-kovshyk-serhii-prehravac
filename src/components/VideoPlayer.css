@@ -1,0 +1,24 @@
+.player {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sds-size-space-300);
+}
+
+.player-video {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: var(--sds-color-black-1000);
+    border-radius: var(--sds-size-radius-200);
+}
+
+.player-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sds-size-space-400);
+}
+
+/* Číslice rovnakej šírky, aby čas pri zmene "neskákal" */
+.player-time {
+    font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,36 @@
+/* Podľa button.css v repozitári figma/sds */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sds-size-space-200);
+  min-height: 2.75rem; /* 44 px: dosť veľký cieľ aj na dotyk */
+  padding: var(--sds-size-space-300) var(--sds-size-space-400);
+  border: var(--sds-size-stroke-border) solid var(--button-border);
+  border-radius: var(--sds-size-radius-200);
+  background: var(--button-bg);
+  color: var(--button-text);
+  font: var(--sds-font-body-base);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.button-primary {
+  --button-bg: var(--sds-color-background-brand-default);
+  --button-border: var(--sds-color-border-brand-default);
+  --button-text: var(--sds-color-text-brand-on-brand);
+}
+
+.button-primary:hover {
+  --button-bg: var(--sds-color-background-brand-hover);
+}
+
+.button-neutral {
+  --button-bg: var(--sds-color-background-default-secondary);
+  --button-border: var(--sds-color-border-default-default);
+  --button-text: var(--sds-color-text-default-default);
+}
+
+.button-neutral:hover {
+  --button-bg: var(--sds-color-background-default-secondary-hover);
+}
