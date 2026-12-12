@@ -19,7 +19,12 @@ function VideoPlayer({ video }) {
             el.pause()
         }
     }
-
+    // Posun vo videu: hodnota posuvníka = čas v sekundách
+    function handleSeek(e) {
+        const time = Number(e.target.value)
+        videoRef.current.currentTime = time
+        setCurrentTime(time) // hneď, nečakáme na udalosť timeupdate
+    }
     return (
         <section className="player" aria-label="Prehrávač videa">
             <video
@@ -31,7 +36,17 @@ function VideoPlayer({ video }) {
                 onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
                 onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
             />
-
+            <input
+                type="range"
+                className="player-progress"
+                min={0}
+                max={duration}
+                step={1}
+                value={currentTime}
+                onChange={handleSeek}
+                aria-label="Pozícia vo videu"
+                aria-valuetext={`${formatTime(currentTime)} z ${formatTime(duration)}`}
+            />
             <div className="player-controls">
                 <Button variant="primary" onClick={togglePlay}>
                     {isPlaying ? 'Pozastaviť' : 'Prehrať'}
