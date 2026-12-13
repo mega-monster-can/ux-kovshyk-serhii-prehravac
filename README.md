@@ -8,6 +8,8 @@ Webový prehrávač videa, v ktorom si používateľ vie:
 - **PP01** – posunúť titulky skôr alebo neskôr, keď nesedia so zvukom (a vrátiť chybnú úpravu),
 - **PP02** – nastaviť hlasitosť zvukového opisu nezávisle od pôvodného zvuku (a pri videu, kde je opis už zmiešaný so zvukom, sa dozvie, že to nejde).
 
+**Živá verzia (GitHub Pages):** https://mega-monster-can.github.io/ux-kovshyk-serhii-prehravac/
+
 Technológie: React 19, Vite, CSS, Simple Design System (tokeny a štýly z [figma/sds](https://github.com/figma/sds)). Dáta sú lokálne (`src/data/videos.js`), bez servera.
 
 ## 1. Inštalácia a spustenie
@@ -23,7 +25,9 @@ npm run dev
 
 Potom otvoriť adresu, ktorú vypíše terminál (zvyčajne http://localhost:5173).
 
-Ďalšie príkazy: `npm run build` (produkčná verzia do `dist/`), `npm run lint` (kontrola kódu vrátane pravidiel prístupnosti jsx-a11y).
+Ďalšie príkazy: `npm run build` (produkčná verzia do `dist/`), `npm run preview` (náhľad buildu), `npm run lint` (kontrola kódu vrátane pravidiel prístupnosti jsx-a11y).
+
+Pri každom `git push` do vetvy `main` sa stránka automaticky nasadí na GitHub Pages (`.github/workflows/deploy.yml`).
 
 ### Ako vyskúšať scenáre
 
@@ -42,33 +46,33 @@ Odkaz: **DOPLNIŤ_ODKAZ_NA_YOUTUBE** (nezaradené video, max. 3 min: hlavný sce
 
 ## 3. Reflexia
 
-### Najdôležitejšie zmeny oproti digitálnemu prototypu
+### Čo sa zmenilo oproti prototypu vo Figme
 
-- **Skutočné prehrávanie.** Vo v1 sa video ani zvuk neprehrávali. Teraz hrá vlastné video, titulky sa načítajú zo súboru WebVTT a zvukový opis je samostatná zvuková stopa s vlastnou hlasitosťou.
-- **Klávesnica a čítačka obrazovky.** Vo v1 neboli. Teraz: fokus sa po otvorení panelu presunie na nadpis a po zatvorení sa vráti na tlačidlo, Escape zatvorí panel, zmeny posunu a hlasitosti sa oznamujú cez `role="status"`, upozornenie pri spoločnej stope sa prečíta spolu s nadpisom.
-- **Posuvníky aj tlačidlá.** Vo v1 boli iba tlačidlá Znížiť / Zvýšiť, lebo posuvníky vo Figme zobrazovali zlé hodnoty. V kóde je natívny posuvník (šípky, čítačka) a k nemu tlačidlá.
-- **Voľba kroku 0,1 / 0,5 / 1 s** namiesto pevných 0,5 s a tlačidlo **Prehrať znova posledných 5 s** (krok 3 scenára PP01).
-- **Úvodná obrazovka so scenármi** je nahradená výberom videa. Problémový scenár PP02-P nastane prirodzene pri videu so spoločnou stopou.
-- **Žiadne neaktívne (disabled) tlačidlá** – zostávajú dostupné z klávesnice.
-- **Responzivita.** Na mobile sú nastavenia pod videom a video ostáva hore, aby boli pri úprave vidieť titulky.
-- Modelové hodnoty z v1 (±1 s, opis 20/40/60 %) sú nahradené rozsahom ±10 s a 0 – 100 %. Nastavenia sa ukladajú pre každé video zvlášť.
+- Vo Figme sa video neprehrávalo. Teraz hrá naozajstné video, titulky sú zo súboru WebVTT a zvukový opis je samostatná zvuková stopa.
+- Vo Figme nešlo ovládanie klávesnicou ani čítačka. Teraz ide všetko klávesnicou (Tab, Enter, šípky, Escape) a čítačka oznámi zmeny posunu a hlasitosti.
+- Vo Figme boli iba tlačidlá Znížiť / Zvýšiť. Teraz je posuvník aj tlačidlá.
+- Krok posunu titulkov sa dá vybrať (0,1 / 0,5 / 1 s) a pribudlo tlačidlo „Prehrať znova posledných 5 s“.
+- Namiesto obrazovky so scenármi je normálny výber videa. Video so spoločnou stopou ukazuje problémový scenár PP02-P.
+- Žiadne sivé neaktívne tlačidlá, všetky sa dajú stlačiť aj z klávesnice.
+- Stránka funguje aj na mobile, pri nastaveniach ostáva video hore.
+- Nastavenia sa pamätajú pre každé video zvlášť.
 
 ### Ktoré pôvodné rozhodnutie sa ukázalo ako nesprávne?
 
-Pevný krok 0,5 s a ovládanie iba tlačidlami. Vo v1 som to zvolil hlavne preto, že sa to dalo jednoducho nakresliť vo Figme. Pri skutočnom videe je pri veľkom posune potrebných veľa stlačení a pri malom posune je 0,5 s príliš hrubý krok. Preto je teraz voľba kroku a natívny posuvník.
+Vo Figme som dal pevný krok 0,5 s a iba tlačidlá. Spravil som to hlavne preto, lebo sa to vo Figme dalo jednoducho nakresliť. Pri naozajstnom videu som videl, že pri väčšom posune treba klikať veľakrát a pri malom posune je 0,5 s veľa. Preto je teraz výber kroku a posuvník.
 
 ### Ktorý problém zostal nevyriešený?
 
-- Prototyp som **neoveril s čítačkou obrazovky ani s ľuďmi z cieľových skupín** (nepočujúci, nevidiaci). Overené je ovládanie klávesnicou a automatická kontrola (axe: 0 porušení WCAG 2.2 A/AA vo svetlom aj tmavom režime aj na mobile, jsx-a11y bez upozornení).
-- **Na iPhone (Safari)** sa hlasitosť prvku `audio` nedá meniť z JavaScriptu, takže samostatná hlasitosť opisu tam nefunguje.
-- Pri videu so spoločnou stopou sa cieľ PP02 nedá splniť. Rozhranie to iba vysvetlí, riešenie je na strane obsahu.
+- Prehrávač som neskúšal s čítačkou obrazovky ani s ľuďmi, ktorí sú nepočujúci alebo nevidiaci. Skontroloval som len klávesnicu a automatické testy (axe: 0 chýb podľa WCAG 2.2 A/AA, linter jsx-a11y: 0 upozornení).
+- Na iPhone sa hlasitosť opisu nedá meniť, lebo Safari nedovolí meniť hlasitosť z JavaScriptu.
+- Keď je opis už zmiešaný so zvukom videa, oddelene sa to nastaviť nedá. Prehrávač to iba vysvetlí, vyriešiť sa to dá len inou verziou videa.
 
-### Čo by som testoval alebo zmenil v ďalšej iterácii?
+### Čo by som testoval alebo zmenil nabudúce?
 
-- Test s NVDA alebo VoiceOver a s používateľmi z cieľových skupín, porovnať s prvým testovaním (5 účastníkov).
-- Či používatelia pochopia voľbu kroku a či používajú tlačidlo „Prehrať znova posledných 5 s“.
-- Prepojiť zvuk cez Web Audio API, aby hlasitosť opisu fungovala aj na iPhone.
-- Nastavenie veľkosti a pozadia titulkov.
+- Otestovať s čítačkou (NVDA) a s ľuďmi z cieľovej skupiny a porovnať to s prvým testom.
+- Zistiť, či ľudia chápu výber kroku a či používajú „Prehrať znova posledných 5 s“.
+- Spraviť hlasitosť opisu cez Web Audio API, aby fungovala aj na iPhone.
+- Pridať nastavenie veľkosti a pozadia titulkov.
 
 ## 4. Deklarácia použitia generatívnej AI
 

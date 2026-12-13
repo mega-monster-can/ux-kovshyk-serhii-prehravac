@@ -1,0 +1,40 @@
+# automaticke nasadenie na GitHub Pages pri kazdom push do main
+# (podla prikladu z dokumentacie Vite: https://vite.dev/guide/static-deploy)
+name: Deploy na GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # можна запустити вручну на вкладці Actions
+
+# права, які треба щоб викласти сайт на Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# одночасно тільки один деплой
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7 # скачує код з репозиторію
+      - uses: actions/setup-node@v7 # ставить Node
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci # ставить бібліотеки з package-lock.json
+      - run: npm run build # збирає сайт у папку dist
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5 # завантажує dist
+        with:
+          path: ./dist
+      - id: deployment
+        uses: actions/deploy-pages@v5 # публікує сайт
