@@ -3,19 +3,21 @@
 // файли в public/media
 export const videos = [
     {
-        id: 'test', // id, по ньому ще й зберігаються налаштування
-        title: 'Technológie okolo nás',
-        description: 'Zvukový opis je samostatná stopa.',
-        src: '/media/test-video.mp4',
-        captions: '/media/test-video.sk.vtt',
-        audioDescription: '/media/test-opis.m4a',
+        id: 'sluchadla', // id, по ньому ще й зберігаються налаштування
+        title: 'Bezdrôtové slúchadlá',
+        description:
+            'Ako pripojiť slúchadlá k mobilu. Zvukový opis je samostatná stopa.',
+        src: '/media/sluchadla.mp4',
+        captions: '/media/sluchadla.sk.vtt',
+        audioDescription: '/media/sluchadla-opis.m4a',
     },
     {
-        id: 'test-mix',
-        title: 'Technológie okolo nás – spoločná stopa',
-        description: 'Zvukový opis je už zmiešaný so zvukom videa.',
-        src: '/media/test-video-mix.mp4',
-        captions: '/media/test-video.sk.vtt',
+        id: 'sluchadla-mix',
+        title: 'Bezdrôtové slúchadlá – spoločná stopa',
+        description:
+            'To isté video, ale zvukový opis je už zmiešaný so zvukom videa.',
+        src: '/media/sluchadla-mix.mp4',
+        captions: '/media/sluchadla.sk.vtt',
         audioDescription: null, // opis вже в звуці відео
     },
 ]
