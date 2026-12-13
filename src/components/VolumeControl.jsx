@@ -4,7 +4,7 @@ import { useState } from 'react'
 import Button from './Button.jsx'
 import './VolumeControl.css'
 
-const STEP = 10 // krok v %
+const STEP = 5 // krok v %
 
 function VolumeControl({ id, label, value, onChange }) {
     // що скаже čítačka після кнопки
