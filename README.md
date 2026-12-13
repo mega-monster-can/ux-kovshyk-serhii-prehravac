@@ -112,7 +112,8 @@ Video, hlas aj zvukový opis som nahral sám. AI nevytvárala používateľov, v
 
 ### Odkazy
 
-- Prezentácia (FigJam): https://www.figma.com/board/n51Ll1OlJP2a9T62c44pSU/UX-Serhii-Kovshyk---2.-odovzd%C3%A1vka
+- FigJam – 3. odovzdávka (obrázky prototypu, dokumentácia komponentov a tokenov SDS, ďalšie scenáre, 2. testovanie): https://www.figma.com/board/n51Ll1OlJP2a9T62c44pSU/UX-Serhii-Kovshyk---2.-odovzd%C3%A1vka?node-id=2146-56
+- Prezentácia (FigJam, celá doska): https://www.figma.com/board/n51Ll1OlJP2a9T62c44pSU/UX-Serhii-Kovshyk---2.-odovzd%C3%A1vka
 - Digitálny prototyp v1 (Figma Design): https://www.figma.com/design/0AhgOqJ3vi4a77ATEFSZ4l/UX-Kovshyk-Serhii---Prototyp
 
 ### Licencie
