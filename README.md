@@ -59,18 +59,20 @@ Odkaz: **DOPLNIŤ_ODKAZ_NA_YOUTUBE** (nezaradené video, max. 3 min: hlavný sce
 
 ### Ktoré pôvodné rozhodnutie sa ukázalo ako nesprávne?
 
-Vo Figme som dal pevný krok 0,5 s a iba tlačidlá. Spravil som to hlavne preto, lebo sa to vo Figme dalo jednoducho nakresliť. Pri naozajstnom videu som videl, že pri väčšom posune treba klikať veľakrát a pri malom posune je 0,5 s veľa. Preto je teraz výber kroku a posuvník.
+Vo Figme (v1) sa po kliknutí na „Nastavenia zvuku“ neotvorila hlasitosť hneď, ale bol tam ešte jeden prechod navyše. Už v 1. teste účastníci odporučili tento krok vynechať. V 2. teste účastník A povedal, že vo v1 ho najviac rušil práve „zbytočný prechod“, a účastník B, že starý prototyp bol celkovo horší. V novej verzii tlačidlo „Nastavenia zvuku“ otvára hlasitosť priamo a úlohu s hlasitosťou opisu (PP02-H) obaja zvládli sami asi za minútu.
 
 ### Ktorý problém zostal nevyriešený?
 
+- Video so spoločnou stopou (PP02-P) je stále najťažšie miesto. V 2. teste na ňom obaja strávili asi 3 minúty a účastník A potreboval pomoc: nedočítal upozornenie a nevedel hneď, ako prepnúť na video so spoločnou stopou. Účastník A nie je Slovák, takže časť problému môže byť aj v jazyku. Vo v1 sa mu páčili tlačidlá na prepnutie na spoločný zvuk.
 - Prehrávač som neskúšal s čítačkou obrazovky ani s ľuďmi, ktorí sú nepočujúci alebo nevidiaci. Skontroloval som len klávesnicu a automatické testy (axe: 0 chýb podľa WCAG 2.2 A/AA, linter jsx-a11y: 0 upozornení).
 - Na iPhone sa hlasitosť opisu nedá meniť, lebo Safari nedovolí meniť hlasitosť z JavaScriptu.
 - Keď je opis už zmiešaný so zvukom videa, oddelene sa to nastaviť nedá. Prehrávač to iba vysvetlí, vyriešiť sa to dá len inou verziou videa.
 
 ### Čo by som testoval alebo zmenil nabudúce?
 
-- Otestovať s čítačkou (NVDA) a s ľuďmi z cieľovej skupiny a porovnať to s prvým testom.
-- Zistiť, či ľudia chápu výber kroku a či používajú „Prehrať znova posledných 5 s“.
+- Upraviť PP02-P: kratšie upozornenie, v ňom tlačidlo na prepnutie medzi samostatnou a spoločnou stopou. Potom otestovať so Slovákmi, či rozumejú názvu „spoločná stopa“.
+- Otestovať s čítačkou (NVDA) a s ľuďmi z cieľovej skupiny a porovnať to s doterajšími testami.
+- Výber kroku posunu: účastník A ho použil, účastník B nie. Overiť na viacerých ľuďoch, či je potrebný.
 - Spraviť hlasitosť opisu cez Web Audio API, aby fungovala aj na iPhone.
 - Pridať nastavenie veľkosti a pozadia titulkov.
 
@@ -84,7 +86,8 @@ Vo Figme som dal pevný krok 0,5 s a iba tlačidlá. Spravil som to hlavne preto
 - vysvetlenie zadania a návrh postupu po krokoch,
 - návrh štruktúry komponentov a kódu React a CSS, vysvetľovanie kódu, komentáre v kóde,
 - spracovanie mojich nahrávok: odstránenie šumu, umiestnenie viet zvukového opisu do páuz, súbor titulkov WebVTT a verzia so spoločnou stopou,
-- automatická kontrola prístupnosti (axe, jsx-a11y) a návrh textu tohto README.
+- automatická kontrola prístupnosti (axe, jsx-a11y) a návrh textu tohto README,
+- návrh plánu 2. testovania a zhrnutie výsledkov, ktoré som počas testu zapísal ja.
 
 Video, hlas aj zvukový opis som nahral sám. AI nevytvárala používateľov, výsledky testovania ani zdroje.
 
@@ -100,15 +103,34 @@ Video, hlas aj zvukový opis som nahral sám. AI nevytvárala používateľov, v
 
 | Problém alebo zistenie | Vykonaná zmena | Zdroj rozhodnutia | Stav overenia |
 |---|---|---|---|
-| Účastníci odporučili vynechať krok pred úpravou hlasitosti | Tlačidlo „Nastavenia zvuku“ otvára priamo ovládanie hlasitosti | 1. testovanie (5 účastníkov) | Prenesené z v1, nový test nebol |
-| Riziko variantu A: pri veľkom posune veľa stlačení | Voľba kroku 0,1 / 0,5 / 1 s | Analýza alternatív (FigJam, časť 07) | Funkčne overené, používateľmi nie |
+| Účastníci odporučili vynechať krok pred úpravou hlasitosti | Tlačidlo „Nastavenia zvuku“ otvára priamo ovládanie hlasitosti | 1. testovanie (5 účastníkov) | 2. test: PP02-H obaja sami, ~1 min |
+| Riziko variantu A: pri veľkom posune veľa stlačení | Voľba kroku 0,1 / 0,5 / 1 s | Analýza alternatív (FigJam, časť 07) | 2. test: PP01-H obaja sami (1–2 min); výber kroku použil 1 z 2 |
 | Posuvníky vo v1 nahradené tlačidlami kvôli obmedzeniu Figmy | Natívny posuvník + tlačidlá Znížiť / Zvýšiť | Obmedzenie nástroja, nie používateľa | Overené klávesnicou a axe |
-| v1 nemala ovládanie klávesnicou ani podporu čítačky | Fokus, Escape, `role="status"`, `aria-expanded`, `aria-describedby` | WCAG 2.2, scenár PP02-H | Klávesnica a axe; čítačkou neoverené |
+| v1 nemala ovládanie klávesnicou ani podporu čítačky | Fokus, Escape, `role="status"`, `aria-expanded`, `aria-describedby` | WCAG 2.2, scenár PP02-H | 2. test: klávesnicou obaja sami; axe; čítačkou neoverené |
 | Neaktívne tlačidlá nie sú dostupné z klávesnice | Tlačidlá ostávajú aktívne | WCAG 2.1.1 Klávesnica | Overené klávesnicou |
-| Na mobile pri úprave posunu nebolo vidieť titulky | Video ostáva hore (sticky) | Vlastné skúšanie na šírke 390 px | Overené pri šírkach 360, 390, 600 px |
+| Na mobile pri úprave posunu nebolo vidieť titulky | Video ostáva hore (sticky) | Vlastné skúšanie na šírke 390 px | Overené pri šírkach 360, 390, 600 px; 2. test: obaja sami |
 | Fokus sa schoval pod prilepené video | `scroll-padding-top` | WCAG 2.4.11 Fokus nie je zakrytý | Overené automatickým testom |
 | jsx-a11y: 4 upozornenia | `fieldset` pri výbere videa, 3 zdôvodnené výnimky | Linter oxlint (jsx-a11y) | `npm run lint` bez upozornení |
-| Úvodná obrazovka scenárov nie je súčasť skutočného prehrávača | Výber videa so samostatnou a spoločnou stopou | Scenáre PP02-H a PP02-P | Funkčne overené |
+| Úvodná obrazovka scenárov nie je súčasť skutočného prehrávača | Výber videa so samostatnou a spoločnou stopou | Scenáre PP02-H a PP02-P | Funkčne overené; 2. test: PP02-P najťažší (riadok nižšie) |
+| PP02-P najťažší: obaja ~3 min, A s pomocou (nedočítal upozornenie, nevedel hneď prepnúť video) | Zatiaľ bez zmeny, návrh do ďalšej iterácie | 2. testovanie (2 účastníci) | Nevyriešené |
+| Krok hlasitosti 10 % | Krok hlasitosti 5 % | Vlastné rozhodnutie | Funkčne, používateľmi nie |
+
+### 2. testovanie (implementovaný prototyp)
+
+2 účastníci (A, B) cez Discord: účastník otvoril stránku vo svojom prehliadači a zdieľal okno, ja som zapisoval poznámky. 6 úloh podľa scenárov.
+
+| Úloha | Účastník A | Účastník B |
+|---|---|---|
+| U1 · PP01-H posun titulkov | sám, 1 min | sám, 2 min |
+| U2 · PP01-P zlý smer a obnovenie | sám, 1 min | sám, 1 min |
+| U3 · PP02-H hlasitosť opisu | sám, 1 min | sám, 1 min |
+| U4 · PP02-P spoločná stopa | s pomocou, 3 min | sám, 3 min (dlho rozmýšľal) |
+| U5 · klávesnica | sám, 1 min | sám, 1 min |
+| U6 · mobil | sám | sám, 1 min |
+
+Ľahkosť použitia (1–5): A 4, B 5. „Titulky skôr / neskôr“ pochopili obaja.
+
+**Porovnanie s 1. testom** (Figma v1, 5 účastníkov): v 1. teste účastníci nemali problém s orientáciou a odporučili vynechať krok pred hlasitosťou. To je v novej verzii spravené a úlohu s hlasitosťou obaja zvládli sami. 2. test už mal skutočné video, zvuk, klávesnicu a mobil a našiel nový problém: video so spoločnou stopou (PP02-P). Podrobnejšie vo FigJame, karta „2. testovanie“.
 
 ### Odkazy
 
