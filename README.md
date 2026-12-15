@@ -42,7 +42,7 @@ Všetko sa dá ovládať klávesnicou (Tab, Enter/medzerník, šípky, Escape za
 
 ## 2. Videoprezentácia
 
-Odkaz: **DOPLNIŤ_ODKAZ_NA_YOUTUBE** (nezaradené video, max. 3 min: hlavný scenár, problémový scenár, responzivita)
+Odkaz: **https://youtu.be/MoYya5fMzYg** (nezaradené video, 2:51: hlavný a problémový scenár PP01 a PP02, vzhľad titulkov, prepis, responzivita na mobile)
 
 ## 3. Reflexia
 
