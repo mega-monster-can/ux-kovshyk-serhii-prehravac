@@ -56,6 +56,7 @@ Odkaz: **DOPLNIŤ_ODKAZ_NA_YOUTUBE** (nezaradené video, max. 3 min: hlavný sce
 - Žiadne sivé neaktívne tlačidlá, všetky sa dajú stlačiť aj z klávesnice.
 - Stránka funguje aj na mobile, pri nastaveniach ostáva video hore.
 - Nastavenia sa pamätajú pre každé video zvlášť.
+- Na odporúčanie mentorov pribudol panel „Vzhľad titulkov“: veľkosť písma (100 – 200 %), farba textu (biela, žltá, svetlomodrá alebo vlastná) a pozadie (tmavé, polopriehľadné alebo vlastné) s ukážkou. Platí pre všetky videá. Pripravené kombinácie majú kontrast aspoň 5,9 : 1 aj nad bielym obrazom. Pri vlastných farbách panel ukáže kontrast (počíta najhorší prípad podľa vzorca WCAG) a pod 4,5 : 1 zobrazí žlté upozornenie, ale výber nechá na používateľovi. Možnosť „bez pozadia“ som nedal, lebo na svetlom obraze by sa titulky nedali čítať.
 
 ### Ktoré pôvodné rozhodnutie sa ukázalo ako nesprávne?
 
@@ -74,7 +75,8 @@ Vo Figme (v1) sa po kliknutí na „Nastavenia zvuku“ neotvorila hlasitosť hn
 - Otestovať s čítačkou (NVDA) a s ľuďmi z cieľovej skupiny a porovnať to s doterajšími testami.
 - Výber kroku posunu: účastník A ho použil, účastník B nie. Overiť na viacerých ľuďoch, či je potrebný.
 - Spraviť hlasitosť opisu cez Web Audio API, aby fungovala aj na iPhone.
-- Pridať nastavenie veľkosti a pozadia titulkov.
+- Vzhľad titulkov otestovať s ľuďmi so slabším zrakom (zatiaľ ho nikto netestoval).
+- Možnosť pustiť si vlastné video s vlastnými titulkami zo súboru. Video cez odkaz (napr. YouTube) som zámerne nerobil: v takom prehrávači sa nedá posúvať titulky ani meniť hlasitosť opisu zvlášť, takže by nefungovali scenáre PP01 a PP02.
 
 ## 4. Deklarácia použitia generatívnej AI
 
@@ -114,6 +116,8 @@ Video, hlas aj zvukový opis som nahral sám. AI nevytvárala používateľov, v
 | Úvodná obrazovka scenárov nie je súčasť skutočného prehrávača | Výber videa so samostatnou a spoločnou stopou | Scenáre PP02-H a PP02-P | Funkčne overené; 2. test: PP02-P najťažší (riadok nižšie) |
 | PP02-P najťažší: obaja ~3 min, A s pomocou (nedočítal upozornenie, nevedel hneď prepnúť video) | Zatiaľ bez zmeny, návrh do ďalšej iterácie | 2. testovanie (2 účastníci) | Nevyriešené |
 | Krok hlasitosti 10 % | Krok hlasitosti 5 % | Vlastné rozhodnutie | Funkčne, používateľmi nie |
+| Mentori: titulky by mali ísť zväčšiť a zmeniť im farbu | Panel „Vzhľad titulkov“: veľkosť, farba, pozadie, ukážka, obnovenie | Odporúčanie mentorov | Funkčne a axe; používateľmi nie |
+| Plná paleta farieb umožní nečitateľné titulky (napr. žltá na bielej) | Vlastná farba + výpočet kontrastu a upozornenie pod 4,5 : 1 | WCAG 1.4.3 Kontrast | Funkčne; axe hlási nízky kontrast iba pri zámerne zvolenej zlej kombinácii, vtedy upozorní aj panel |
 
 ### 2. testovanie (implementovaný prototyp)
 

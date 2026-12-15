@@ -1,0 +1,39 @@
+/* skupina prepinacov, kazdy ma vysku 44 px */
+.option-group {
+    /* прибираю стандартну рамку fieldset */
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.option-group legend {
+    padding: 0;
+    margin-bottom: var(--sds-size-space-200);
+    font: var(--sds-font-body-strong);
+}
+
+.option-group-options {
+    display: flex;
+    flex-wrap: wrap; /* не влазить - переноситься на новий рядок */
+    gap: var(--sds-size-space-300);
+}
+
+/* jedna moznost = ramcek s kruzkom a textom */
+.option-group-item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sds-size-space-200);
+    min-height: 2.75rem; /* 44 px, ľahko sa trafí aj prstom */
+    padding: 0 var(--sds-size-space-400);
+    border: var(--sds-size-stroke-border) solid
+        var(--sds-color-border-default-default);
+    border-radius: var(--sds-size-radius-200);
+    cursor: pointer;
+}
+
+.option-group-item input {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+    accent-color: var(--sds-color-background-brand-default);
+}

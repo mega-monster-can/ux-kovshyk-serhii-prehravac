@@ -4,12 +4,19 @@ import { useEffect, useRef, useState } from 'react'
 import Button from './Button.jsx'
 import CaptionOverlay from './CaptionOverlay.jsx'
 import CaptionTimingPanel from './CaptionTimingPanel.jsx'
+import CaptionStylePanel from './CaptionStylePanel.jsx'
 import AudioPanel from './AudioPanel.jsx'
 import MixedAudioPanel from './MixedAudioPanel.jsx'
 import { formatTime } from '../utils/formatTime.js'
 import { formatOffset } from '../utils/formatOffset.js'
 import { usePersistentState } from '../hooks/usePersistentState.js'
 import { useAudioDescription } from '../hooks/useAudioDescription.js'
+import {
+    CAPTION_COLORS,
+    CAPTION_BACKGROUNDS,
+    DEFAULT_CAPTION_STYLE,
+    labelOf,
+} from '../data/captionStyles.js'
 import './VideoPlayer.css'
 
 function VideoPlayer({ video }) {
@@ -18,6 +25,7 @@ function VideoPlayer({ video }) {
     const videoRef = useRef(null)
     const trackRef = useRef(null)
     const captionsButtonRef = useRef(null)
+    const styleButtonRef = useRef(null)
     const audioButtonRef = useRef(null)
 
     const [isPlaying, setIsPlaying] = useState(false) // грає чи ні
@@ -25,7 +33,7 @@ function VideoPlayer({ video }) {
     const [duration, setDuration] = useState(0) // довжина відео
     const [cues, setCues] = useState([]) // титри з .vtt
 
-    // ktory panel je otvoreny: null, 'captions' alebo 'audio'
+    // ktory panel je otvoreny: null, 'captions', 'style' alebo 'audio'
     const [openPanel, setOpenPanel] = useState(null)
 
     // nastavenia ulozene pre kazde video zvlast
@@ -39,6 +47,15 @@ function VideoPlayer({ video }) {
         `volume-description-${video.id}`,
         40,
     )
+
+    // vzhlad titulkov - spolocny pre vsetky videa (preto bez video.id v kluci)
+    // { size, color, background, customColor, customBackground }, в localStorage як JSON
+    const [savedCaptionStyle, setCaptionStyle] = usePersistentState(
+        'caption-style',
+        DEFAULT_CAPTION_STYLE,
+    )
+    // doplnim chybajuce polia z predvolenych (keby bolo ulozene zo starsej verzie)
+    const captionStyle = { ...DEFAULT_CAPTION_STYLE, ...savedCaptionStyle }
 
     // opis ide spolu s videom, ma vlastnu hlasitost
     useAudioDescription(videoRef, video.audioDescription, descriptionVolume)
@@ -85,6 +102,15 @@ function VideoPlayer({ video }) {
         return () => cancelAnimationFrame(frameId) // пауза -> стоп
     }, [isPlaying])
 
+    // kratky popis vzhladu pre kartu, напр "125 % · žltá · tmavé pozadie"
+    // toLowerCase - з маленької букви, бо це середина речення
+    const colorName = labelOf(CAPTION_COLORS, captionStyle.color).toLowerCase()
+    const backgroundName = labelOf(
+        CAPTION_BACKGROUNDS,
+        captionStyle.background,
+    ).toLowerCase()
+    const styleSummary = `${captionStyle.size * 100} % · ${colorName} · ${backgroundName} pozadie`
+
     // prehrat / pozastavit
     function togglePlay() {
         const el = videoRef.current
@@ -118,10 +144,13 @@ function VideoPlayer({ video }) {
     // hotovo / escape - zavrie panel a fokus ide spat na tlacidlo
     // інакше фокус губиться і юзер з клавіатурою летить на початок
     function closePanel() {
-        const button =
-            openPanel === 'captions'
-                ? captionsButtonRef.current
-                : audioButtonRef.current
+        // яка панель відкрита -> на ту кнопку вертаєм фокус
+        const buttons = {
+            captions: captionsButtonRef,
+            style: styleButtonRef,
+            audio: audioButtonRef,
+        }
+        const button = buttons[openPanel].current
         setOpenPanel(null)
         button.focus()
     }
@@ -160,6 +189,7 @@ function VideoPlayer({ video }) {
                         cues={cues}
                         currentTime={currentTime}
                         offset={offset}
+                        captionStyle={captionStyle}
                     />
                 </div>
 
@@ -192,6 +222,7 @@ function VideoPlayer({ video }) {
                 <section className="card" aria-labelledby="settings-title">
                     <h3 id="settings-title">Nastavenia prehrávania</h3>
                     <p>Titulky: zapnuté · posun {formatOffset(offset)}</p>
+                    <p>Vzhľad: {styleSummary}</p>
                     <p>
                         {/* ? : = якщо / інакше */}
                         {video.audioDescription
@@ -205,6 +236,14 @@ function VideoPlayer({ video }) {
                         onClick={() => togglePanel('captions')}
                     >
                         Nastavenia titulkov
+                    </Button>
+                    <Button
+                        ref={styleButtonRef}
+                        aria-expanded={openPanel === 'style'}
+                        aria-controls="caption-style"
+                        onClick={() => togglePanel('style')}
+                    >
+                        Vzhľad titulkov
                     </Button>
                     <Button
                         ref={audioButtonRef}
@@ -223,6 +262,16 @@ function VideoPlayer({ video }) {
                         offset={offset}
                         onChange={setOffset}
                         onReplay={() => replayLast(5)}
+                        onClose={closePanel}
+                    />
+                )}
+
+                {/* vzhlad titulkov - velkost, farba, pozadie (od mentorov) */}
+                {openPanel === 'style' && (
+                    <CaptionStylePanel
+                        id="caption-style"
+                        captionStyle={captionStyle}
+                        onChange={setCaptionStyle}
                         onClose={closePanel}
                     />
                 )}

@@ -1,8 +1,10 @@
 // ukaze titulok pre aktualny cas videa (aj s posunom)
 // offset minus = skor, plus = neskor
+import CaptionText from './CaptionText.jsx'
 import './CaptionOverlay.css'
 
-function CaptionOverlay({ cues, currentTime, offset }) {
+// captionStyle - velkost, farba, pozadie z panelu Vzhľad titulkov
+function CaptionOverlay({ cues, currentTime, offset, captionStyle }) {
     // напр offset -1 і відео на 5 с -> шукаєм титр для 6 с
     const captionTime = currentTime - offset
 
@@ -15,7 +17,9 @@ function CaptionOverlay({ cues, currentTime, offset }) {
 
     return (
         <div className="captions">
-            <span className="captions-text">{activeCue.text}</span>
+            <CaptionText captionStyle={captionStyle}>
+                {activeCue.text}
+            </CaptionText>
         </div>
     )
 }

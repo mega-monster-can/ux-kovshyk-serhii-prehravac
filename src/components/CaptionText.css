@@ -1,0 +1,20 @@
+/* text titulku
+   farby a velkost prichadzaju z CaptionText.jsx cez css premenne
+   (zoznam farieb je v data/captionStyles.js, lebo z neho sa pocita aj kontrast) */
+.captions-text {
+    max-width: 90%;
+    padding: var(--sds-size-space-100) var(--sds-size-space-300);
+    border-radius: var(--sds-size-radius-100);
+    /* fallback = biela na tmavom, ako doteraz */
+    color: var(--caption-color, var(--sds-color-white-1000));
+    background: var(--caption-background, var(--sds-color-black-800));
+    /* clamp(мін, норм, макс) - шрифт росте з екраном */
+    /* * --caption-scale = 100 / 125 / 150 / 200 % z nastaveni */
+    /* min(..., 7vw) - na mobile max 7 % sirky, inak 200 % zakryje cele video */
+    font-size: min(
+        calc(clamp(1rem, 2.5vw, 1.75rem) * var(--caption-scale, 1)),
+        7vw
+    );
+    line-height: 1.4;
+    text-align: center;
+}

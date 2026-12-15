@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Button from './Button.jsx'
 import SettingsPanel from './SettingsPanel.jsx'
+import OptionGroup from './OptionGroup.jsx'
 import {
     formatOffset,
     formatSeconds,
@@ -10,7 +11,11 @@ import {
 } from '../utils/formatOffset.js'
 import './CaptionTimingPanel.css'
 
-const STEPS = [0.1, 0.5, 1] // kroky v sekundach
+// kroky v sekundach, label = ako sa ukaze (0,1 s ...)
+const STEPS = [0.1, 0.5, 1].map((value) => ({
+    value,
+    label: formatSeconds(value),
+}))
 const LIMIT = 10 // max posun +-10 s
 
 function CaptionTimingPanel({ id, offset, onChange, onReplay, onClose }) {
@@ -42,24 +47,14 @@ function CaptionTimingPanel({ id, offset, onChange, onReplay, onClose }) {
             </p>
 
             {/* вибір кроку, стрілками теж можна */}
-            {/* fieldset + legend для групи радіо кнопок */}
-            <fieldset className="timing-steps">
-                <legend>Veľkosť kroku</legend>
-                <div className="timing-steps-options">
-                    {STEPS.map((value) => (
-                        // label навколо щоб клікати на всю рамку
-                        <label key={value} className="timing-step">
-                            <input
-                                type="radio"
-                                name={`${id}-step`} // однакове name = одна група
-                                checked={step === value}
-                                onChange={() => setStep(value)}
-                            />
-                            {formatSeconds(value)}
-                        </label>
-                    ))}
-                </div>
-            </fieldset>
+            {/* spolocny komponent, ten isty je aj vo vzhlade titulkov */}
+            <OptionGroup
+                name={`${id}-step`}
+                legend="Veľkosť kroku"
+                options={STEPS}
+                value={step}
+                onChange={setStep}
+            />
 
             <div className="timing-buttons">
                 <Button onClick={() => shift(-step)}>Titulky skôr</Button>
