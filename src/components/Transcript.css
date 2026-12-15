@@ -1,0 +1,68 @@
+/* prepis - ramcek ako karta */
+.transcript {
+    padding: var(--sds-size-space-400) var(--sds-size-space-600);
+    border: var(--sds-size-stroke-border) solid
+        var(--sds-color-border-default-default);
+    border-radius: var(--sds-size-radius-200);
+}
+
+/* nadpis na rozbalenie, 44 px */
+.transcript-summary {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font: var(--sds-font-body-strong);
+    font-size: var(--sds-typography-body-size-large);
+    cursor: pointer;
+}
+
+.transcript-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sds-size-space-100);
+    margin: var(--sds-size-space-300) 0 0;
+    padding: 0;
+    list-style: none; /* номери не треба, є час */
+}
+
+/* jeden riadok = tlacidlo cez celu sirku */
+.transcript-item {
+    display: flex;
+    gap: var(--sds-size-space-400);
+    width: 100%;
+    min-height: 2.75rem;
+    padding: var(--sds-size-space-200) var(--sds-size-space-300);
+    border: 0;
+    border-radius: var(--sds-size-radius-200);
+    background: none;
+    color: var(--sds-color-text-default-default);
+    font: var(--sds-font-body-base);
+    text-align: left;
+    cursor: pointer;
+}
+
+.transcript-item:hover {
+    background: var(--sds-color-background-default-secondary);
+}
+
+/* prave hra - sive pozadie + ciara vlavo (nie len farba) */
+.transcript-item[aria-current='true'] {
+    background: var(--sds-color-background-default-secondary);
+    box-shadow: inset 4px 0 0 var(--sds-color-border-brand-default);
+}
+
+.transcript-time {
+    flex-shrink: 0; /* час не стискається */
+    color: var(--sds-color-text-default-secondary);
+    font-variant-numeric: tabular-nums;
+}
+
+.transcript-tag {
+    font: var(--sds-font-body-strong);
+}
+
+/* na sivom pozadi by sivy cas mal maly kontrast, tak je tmavy */
+.transcript-item[aria-current='true'] .transcript-time,
+.transcript-item:hover .transcript-time {
+    color: var(--sds-color-text-default-default);
+}

@@ -36,7 +36,7 @@ Pri každom `git push` do vetvy `main` sa stránka automaticky nasadí na GitHub
 | PP01-H – zosúladenie titulkov | Video „Bezdrôtové slúchadlá“ → Prehrať (titulky meškajú asi 1 s) → Nastavenia titulkov → 2× Titulky skôr (krok 0,5 s) → Prehrať znova posledných 5 s → Hotovo |
 | PP01-P – oprava nesprávneho posunu | Nastavenia titulkov → omylom Titulky neskôr (+0,5 s) → Obnoviť pôvodné časovanie (0 s) → správny smer |
 | PP02-H – vyváženie zvuku a opisu | Nastavenia zvuku → Zvukový opis: Zvýšiť (pôvodný zvuk ostáva rovnaký) → Hotovo |
-| PP02-P – opis v spoločnej stope | Video „Bezdrôtové slúchadlá – spoločná stopa“ → Nastavenia zvuku → upozornenie a iba celková hlasitosť → Pokračovať vo videu |
+| PP02-P – opis v spoločnej stope | Video „Bezdrôtové slúchadlá – spoločná stopa“ → Nastavenia zvuku → upozornenie a iba celková hlasitosť → Pokračovať vo videu, alebo „Prepnúť na verziu so samostatnou stopou“ (to isté miesto videa, hneď nastavenia zvuku) |
 
 Všetko sa dá ovládať klávesnicou (Tab, Enter/medzerník, šípky, Escape zatvorí panel).
 
@@ -56,6 +56,10 @@ Odkaz: **DOPLNIŤ_ODKAZ_NA_YOUTUBE** (nezaradené video, max. 3 min: hlavný sce
 - Žiadne sivé neaktívne tlačidlá, všetky sa dajú stlačiť aj z klávesnice.
 - Stránka funguje aj na mobile, pri nastaveniach ostáva video hore.
 - Nastavenia sa pamätajú pre každé video zvlášť.
+- Po 2. teste má upozornenie pri spoločnej stope tlačidlo „Prepnúť na verziu so samostatnou stopou“. Prepne na to isté video, na to isté miesto, a hneď otvorí nastavenia zvuku s dvoma hlasitosťami.
+- Titulky sa dajú vypnúť a zapnúť (tlačidlo „Titulky“ vedľa Prehrať). Predtým karta písala „Titulky: zapnuté“, ale vypnúť sa nedali.
+- Pod videom je rozbaľovací „Prepis videa“: všetky titulky aj vety zvukového opisu s časom, klik na riadok skočí na to miesto. Pomôže ľuďom s čítačkou alebo brailovým riadkom a tým, čo chcú čítať svojím tempom.
+- Rýchlosť prehrávania 0,5× až 1,5× pre ľudí, ktorí nestíhajú čítať titulky. Zvukový opis ide rovnakou rýchlosťou.
 - Na odporúčanie mentorov pribudol panel „Vzhľad titulkov“: veľkosť písma (100 – 200 %), farba textu (biela, žltá, svetlomodrá alebo vlastná) a pozadie (tmavé, polopriehľadné alebo vlastné) s ukážkou. Platí pre všetky videá. Pripravené kombinácie majú kontrast aspoň 5,9 : 1 aj nad bielym obrazom. Pri vlastných farbách panel ukáže kontrast (počíta najhorší prípad podľa vzorca WCAG) a pod 4,5 : 1 zobrazí žlté upozornenie, ale výber nechá na používateľovi. Možnosť „bez pozadia“ som nedal, lebo na svetlom obraze by sa titulky nedali čítať.
 
 ### Ktoré pôvodné rozhodnutie sa ukázalo ako nesprávne?
@@ -64,14 +68,15 @@ Vo Figme (v1) sa po kliknutí na „Nastavenia zvuku“ neotvorila hlasitosť hn
 
 ### Ktorý problém zostal nevyriešený?
 
-- Video so spoločnou stopou (PP02-P) je stále najťažšie miesto. V 2. teste na ňom obaja strávili asi 3 minúty a účastník A potreboval pomoc: nedočítal upozornenie a nevedel hneď, ako prepnúť na video so spoločnou stopou. Účastník A nie je Slovák, takže časť problému môže byť aj v jazyku. Vo v1 sa mu páčili tlačidlá na prepnutie na spoločný zvuk.
+- Video so spoločnou stopou (PP02-P) bolo v 2. teste najťažšie miesto. Obaja na ňom strávili asi 3 minúty a účastník A potreboval pomoc: nedočítal upozornenie a nevedel hneď, ako prepnúť na video so spoločnou stopou. Účastník A nie je Slovák, takže časť problému môže byť aj v jazyku. Vo v1 sa mu páčili tlačidlá na prepnutie na spoločný zvuk. Preto som do upozornenia pridal tlačidlo na prepnutie, ale či to pomohlo, som už s ľuďmi neoveril.
 - Prehrávač som neskúšal s čítačkou obrazovky ani s ľuďmi, ktorí sú nepočujúci alebo nevidiaci. Skontroloval som len klávesnicu a automatické testy (axe: 0 chýb podľa WCAG 2.2 A/AA, linter jsx-a11y: 0 upozornení).
 - Na iPhone sa hlasitosť opisu nedá meniť, lebo Safari nedovolí meniť hlasitosť z JavaScriptu.
 - Keď je opis už zmiešaný so zvukom videa, oddelene sa to nastaviť nedá. Prehrávač to iba vysvetlí, vyriešiť sa to dá len inou verziou videa.
 
 ### Čo by som testoval alebo zmenil nabudúce?
 
-- Upraviť PP02-P: kratšie upozornenie, v ňom tlačidlo na prepnutie medzi samostatnou a spoločnou stopou. Potom otestovať so Slovákmi, či rozumejú názvu „spoločná stopa“.
+- Otestovať, či tlačidlo na prepnutie v upozornení vyriešilo problém PP02-P, a so Slovákmi, či rozumejú názvu „spoločná stopa“. Zvážiť aj kratšie upozornenie.
+- Otestovať nové funkcie (vypnutie titulkov, prepis, rýchlosť) – pridal som ich až po 2. teste.
 - Otestovať s čítačkou (NVDA) a s ľuďmi z cieľovej skupiny a porovnať to s doterajšími testami.
 - Výber kroku posunu: účastník A ho použil, účastník B nie. Overiť na viacerých ľuďoch, či je potrebný.
 - Spraviť hlasitosť opisu cez Web Audio API, aby fungovala aj na iPhone.
@@ -114,9 +119,13 @@ Video, hlas aj zvukový opis som nahral sám. AI nevytvárala používateľov, v
 | Fokus sa schoval pod prilepené video | `scroll-padding-top` | WCAG 2.4.11 Fokus nie je zakrytý | Overené automatickým testom |
 | jsx-a11y: 4 upozornenia | `fieldset` pri výbere videa, 3 zdôvodnené výnimky | Linter oxlint (jsx-a11y) | `npm run lint` bez upozornení |
 | Úvodná obrazovka scenárov nie je súčasť skutočného prehrávača | Výber videa so samostatnou a spoločnou stopou | Scenáre PP02-H a PP02-P | Funkčne overené; 2. test: PP02-P najťažší (riadok nižšie) |
-| PP02-P najťažší: obaja ~3 min, A s pomocou (nedočítal upozornenie, nevedel hneď prepnúť video) | Zatiaľ bez zmeny, návrh do ďalšej iterácie | 2. testovanie (2 účastníci) | Nevyriešené |
+| PP02-P najťažší: obaja ~3 min, A s pomocou (nedočítal upozornenie, nevedel hneď prepnúť video) | Tlačidlo „Prepnúť na verziu so samostatnou stopou“ v upozornení: rovnaké miesto videa, hneď nastavenia zvuku | 2. testovanie (2 účastníci) | Funkčne; používateľmi znova neoverené |
 | Krok hlasitosti 10 % | Krok hlasitosti 5 % | Vlastné rozhodnutie | Funkčne, používateľmi nie |
 | Mentori: titulky by mali ísť zväčšiť a zmeniť im farbu | Panel „Vzhľad titulkov“: veľkosť, farba, pozadie, ukážka, obnovenie | Odporúčanie mentorov | Funkčne a axe; používateľmi nie |
+| Karta ukazovala „Titulky: zapnuté“, ale vypnúť sa nedali | Tlačidlo „Titulky“ (`aria-pressed`) | Vlastné skúšanie, konzistentnosť | Funkčne a axe; používateľmi nie |
+| Text videa sa nedal čítať svojím tempom ani čítačkou | Prepis videa (titulky + vety opisu, klik = skok vo videu) | WCAG 1.2.3 (textová alternatíva k videu) | Funkčne a axe; používateľmi nie |
+| Kto číta pomaly, nestíha titulky | Rýchlosť 0,5× – 1,5×, opis ide rovnako rýchlo | Vlastný návrh | Funkčne; používateľmi nie |
+| Ovládacie prvky na mobile v 2 riadkoch, fokus by sa mohol schovať pod video | `scroll-padding-top` zvýšený na 56,25vw + 11rem | WCAG 2.4.11 | Automatický test Tab aj Shift+Tab pri 360, 390, 600 px |
 | Plná paleta farieb umožní nečitateľné titulky (napr. žltá na bielej) | Vlastná farba + výpočet kontrastu a upozornenie pod 4,5 : 1 | WCAG 1.4.3 Kontrast | Funkčne; axe hlási nízky kontrast iba pri zámerne zvolenej zlej kombinácii, vtedy upozorní aj panel |
 
 ### 2. testovanie (implementovaný prototyp)

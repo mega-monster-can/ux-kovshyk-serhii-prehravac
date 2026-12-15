@@ -7,6 +7,7 @@ import CaptionTimingPanel from './CaptionTimingPanel.jsx'
 import CaptionStylePanel from './CaptionStylePanel.jsx'
 import AudioPanel from './AudioPanel.jsx'
 import MixedAudioPanel from './MixedAudioPanel.jsx'
+import Transcript from './Transcript.jsx'
 import { formatTime } from '../utils/formatTime.js'
 import { formatOffset } from '../utils/formatOffset.js'
 import { usePersistentState } from '../hooks/usePersistentState.js'
@@ -19,7 +20,12 @@ import {
 } from '../data/captionStyles.js'
 import './VideoPlayer.css'
 
-function VideoPlayer({ video }) {
+// rychlosti prehravania, pomale pomozu ked clovek nestiha citat titulky
+const RATES = [0.5, 0.75, 1, 1.25, 1.5]
+
+// start = { panel, time } ked sa sem prepne z upozornenia (PP02-P), inak null
+// onSwitchVideo - prepne na ine video (App to vie)
+function VideoPlayer({ video, start, onSwitchVideo }) {
     // ref-и на video, track і кнопки
     // через ref можна робити play, pause, focus
     const videoRef = useRef(null)
@@ -34,7 +40,8 @@ function VideoPlayer({ video }) {
     const [cues, setCues] = useState([]) // титри з .vtt
 
     // ktory panel je otvoreny: null, 'captions', 'style' alebo 'audio'
-    const [openPanel, setOpenPanel] = useState(null)
+    // якщо прийшли з попередження - одразу відкрита панель zvuku
+    const [openPanel, setOpenPanel] = useState(start?.panel ?? null)
 
     // nastavenia ulozene pre kazde video zvlast
     // тримаю тут бо треба і панелям і титрам/звуку
@@ -57,13 +64,32 @@ function VideoPlayer({ video }) {
     // doplnim chybajuce polia z predvolenych (keby bolo ulozene zo starsej verzie)
     const captionStyle = { ...DEFAULT_CAPTION_STYLE, ...savedCaptionStyle }
 
-    // opis ide spolu s videom, ma vlastnu hlasitost
-    useAudioDescription(videoRef, video.audioDescription, descriptionVolume)
+    // titulky zapnute / vypnute a rychlost - tiez pre vsetky videa
+    const [captionsOn, setCaptionsOn] = usePersistentState('captions-on', true)
+    const [playbackRate, setPlaybackRate] = usePersistentState(
+        'playback-rate',
+        1,
+    )
+
+    // opis ide spolu s videom, ma vlastnu hlasitost aj rovnaku rychlost
+    useAudioDescription(
+        videoRef,
+        video.audioDescription,
+        descriptionVolume,
+        playbackRate,
+    )
 
     // hlasitost videa
     useEffect(() => {
         videoRef.current.volume = originalVolume / 100 // volume треба 0-1, тому /100
     }, [originalVolume])
+
+    // rychlost videa
+    // default теж ставлю, бо браузер при завантаженні скидає швидкість на default
+    useEffect(() => {
+        videoRef.current.defaultPlaybackRate = playbackRate
+        videoRef.current.playbackRate = playbackRate
+    }, [playbackRate])
 
     // nacitanie titulkov z .vtt
     // useEffect йде після малювання, тому track вже є
@@ -122,11 +148,29 @@ function VideoPlayer({ video }) {
         // isPlaying тут не міняю, це роблять onPlay / onPause
     }
 
-    // posuvnik = cas v sekundach
-    function handleSeek(e) {
-        const time = Number(e.target.value)
+    // skok na cas (posuvnik aj prepis)
+    function seekTo(time) {
         videoRef.current.currentTime = time
         setCurrentTime(time) // одразу, бо інакше стрілки глючать
+    }
+
+    // posuvnik = cas v sekundach
+    function handleSeek(e) {
+        seekTo(Number(e.target.value))
+    }
+
+    // video nacitane - dlzka, a ked sme prisli z druhej verzie, ten isty cas
+    function handleLoadedMetadata(e) {
+        setDuration(e.currentTarget.duration)
+        if (start?.time) seekTo(start.time) // ?. - якщо start нема, не падає
+    }
+
+    // prepnutie na verziu so samostatnou stopou (tlacidlo v upozorneni)
+    function switchToAlternative() {
+        onSwitchVideo(video.alternativeId, {
+            panel: 'audio', // одразу nastavenia zvuku, бо людина хотіла міняти opis
+            time: videoRef.current.currentTime, // продовжити з того ж місця
+        })
     }
 
     // vrati sa o par sekund a prehra znova (krok 3 PP01)
@@ -170,9 +214,7 @@ function VideoPlayer({ video }) {
                         onTimeUpdate={(e) =>
                             setCurrentTime(e.currentTarget.currentTime)
                         }
-                        onLoadedMetadata={(e) =>
-                            setDuration(e.currentTarget.duration)
-                        }
+                        onLoadedMetadata={handleLoadedMetadata}
                     >
                         {/* титри, браузер сам читає .vtt */}
                         <track
@@ -184,13 +226,15 @@ function VideoPlayer({ video }) {
                         />
                     </video>
 
-                    {/* наші титри поверх відео */}
-                    <CaptionOverlay
-                        cues={cues}
-                        currentTime={currentTime}
-                        offset={offset}
-                        captionStyle={captionStyle}
-                    />
+                    {/* наші титри поверх відео (тільки коли zapnuté) */}
+                    {captionsOn && (
+                        <CaptionOverlay
+                            cues={cues}
+                            currentTime={currentTime}
+                            offset={offset}
+                            captionStyle={captionStyle}
+                        />
+                    )}
                 </div>
 
                 {/* posuvnik, стрілки +-1 s, Home/End */}
@@ -210,6 +254,36 @@ function VideoPlayer({ video }) {
                     <Button variant="primary" onClick={togglePlay}>
                         {isPlaying ? 'Pozastaviť' : 'Prehrať'}
                     </Button>
+
+                    {/* prepinac titulkov, aria-pressed - čítačka скаже stlačené / nestlačené */}
+                    {/* текст не міняю, стан видно по галочці і aria-pressed */}
+                    <Button
+                        aria-pressed={captionsOn}
+                        onClick={() => setCaptionsOn(!captionsOn)}
+                    >
+                        <span className="toggle-mark" aria-hidden="true">
+                            {captionsOn ? '✓' : ''}
+                        </span>
+                        Titulky
+                    </Button>
+
+                    {/* rychlost - obycajny select, ide aj klavesnicou aj citackou */}
+                    <label className="player-rate">
+                        Rýchlosť
+                        <select
+                            value={playbackRate}
+                            onChange={(e) =>
+                                setPlaybackRate(Number(e.target.value))
+                            }
+                        >
+                            {RATES.map((rate) => (
+                                <option key={rate} value={rate}>
+                                    {String(rate).replace('.', ',')}×
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+
                     <span className="player-time">
                         {formatTime(currentTime)} / {formatTime(duration)}
                     </span>
@@ -221,7 +295,10 @@ function VideoPlayer({ video }) {
                 {/* suhrn nastaveni + tlacidla na panely */}
                 <section className="card" aria-labelledby="settings-title">
                     <h3 id="settings-title">Nastavenia prehrávania</h3>
-                    <p>Titulky: zapnuté · posun {formatOffset(offset)}</p>
+                    <p>
+                        Titulky: {captionsOn ? 'zapnuté' : 'vypnuté'} · posun{' '}
+                        {formatOffset(offset)}
+                    </p>
                     <p>Vzhľad: {styleSummary}</p>
                     <p>
                         {/* ? : = якщо / інакше */}
@@ -294,10 +371,23 @@ function VideoPlayer({ video }) {
                         id="audio-settings"
                         volume={originalVolume}
                         onChange={setOriginalVolume}
+                        // кнопка тільки якщо є друга версія відео
+                        onSwitch={
+                            video.alternativeId ? switchToAlternative : undefined
+                        }
                         onClose={closePanel}
                     />
                 )}
             </div>
+
+            {/* prepis - na pc pod videom, na mobile uplne dole */}
+            <Transcript
+                cues={cues}
+                descriptions={video.descriptionText ?? []}
+                offset={offset}
+                currentTime={currentTime}
+                onSeek={seekTo}
+            />
         </section>
     )
 }

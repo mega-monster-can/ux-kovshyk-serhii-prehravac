@@ -2,7 +2,8 @@
 // ma svoju hlasitost (W3C MAUR DV-6)
 import { useEffect, useRef } from 'react'
 
-export function useAudioDescription(videoRef, src, volume) {
+// rate = rychlost prehravania, opis musi ist rovnako rychlo ako video
+export function useAudioDescription(videoRef, src, volume, rate = 1) {
     const audioRef = useRef(null)
 
     useEffect(() => {
@@ -56,4 +57,9 @@ export function useAudioDescription(videoRef, src, volume) {
     useEffect(() => {
         if (audioRef.current) audioRef.current.volume = volume / 100
     }, [volume, src])
+
+    // rychlost opisu = rychlost videa, inak by opis utekal
+    useEffect(() => {
+        if (audioRef.current) audioRef.current.playbackRate = rate
+    }, [rate, src])
 }

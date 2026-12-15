@@ -8,8 +8,24 @@
 @media (min-width: 60rem) {
     .player {
         grid-template-columns: minmax(0, 2fr) minmax(18rem, 1fr);
+        /* vlavo video a pod nim prepis, vpravo nastavenia cez oba riadky */
+        grid-template-areas:
+            'main side'
+            'transcript side';
         align-items: start;
         /* щоб колонки не тягнулись по висоті */
+    }
+
+    .player-main {
+        grid-area: main;
+    }
+
+    .player-side {
+        grid-area: side;
+    }
+
+    .transcript {
+        grid-area: transcript;
     }
 }
 
@@ -52,6 +68,30 @@
     gap: var(--sds-size-space-400);
 }
 
+/* fajka pri Titulky, miesto je vzdy, aby tlacidlo neskakalo */
+.toggle-mark {
+    display: inline-block;
+    width: 1em;
+}
+
+/* vyber rychlosti, vyska 44 px ako tlacidla */
+.player-rate {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sds-size-space-200);
+}
+
+.player-rate select {
+    min-height: 2.75rem;
+    padding: 0 var(--sds-size-space-300);
+    border: var(--sds-size-stroke-border) solid
+        var(--sds-color-border-default-default);
+    border-radius: var(--sds-size-radius-200);
+    background: var(--sds-color-background-default-default);
+    color: var(--sds-color-text-default-default);
+    font: var(--sds-font-body-base);
+}
+
 /* cisla rovnako siroke, aby cas neskakal */
 .player-time {
     font-variant-numeric: tabular-nums;
@@ -62,9 +102,10 @@
 @media (max-width: 59.99rem) and (min-height: 37.5rem) {
 
     /* коли ходиш Tab-ом, браузер не ховає елемент під відео (WCAG 2.4.11) */
-    /* висота відео ~56.25vw (16:9) + повзунок і кнопки ~7rem */
+    /* висота відео ~56.25vw (16:9) + повзунок і 2 ряди кнопок ~11rem */
+    /* (bolo 7rem, ale po pridani Titulky a Rýchlosť su tlacidla na mobile v 2 riadkoch) */
     html {
-        scroll-padding-top: calc(56.25vw + 7rem);
+        scroll-padding-top: calc(56.25vw + 11rem);
     }
 
     .player-main {
